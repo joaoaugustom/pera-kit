@@ -17,9 +17,11 @@ Antes de disparar qualquer worker, consulte o perfil ativo rodando:
 node ~/.agents/pera/bin/pera-model.mjs get <perfil> --json
 ```
 Perfis canônicos:
-- `orchestratorSimple` / `orchestratorGeneral`
+- `orchestratorSimple` / `orchestratorGeneral` *(apenas modelo do próprio Bot/coordenador via `orca bot set` — **NUNCA** dispare estes perfis como workers via `worker-start`!)*
 - `implementerSimple` (`tier: simple`) / `implementerGeneral` (`tier: general`) / `implementerCritical` (`tier: critical`)
-- `readonlySimple` / `readonlyGeneral` (`critical: false`) / `readonlyCritical` (`critical: true`) / `readonlyComputerUse` (`hasUi: true`)
+- `readonlySimple` (auditoria, leitura e coleta de contexto simples) / `readonlyGeneral` (auditoria/diagnóstico normal e review P0/P1 com `critical: false`) / `readonlyCritical` (auditoria/review de alto risco com `critical: true`) / `readonlyComputerUse` (`hasUi: true`)
+
+**Regra de auditoria e pesquisa (obrigatória):** qualquer auditoria, investigação, diagnóstico ou coleta de contexto antes de planejar/implementar deve ir para um worker **`readonlySimple`** (ou **`readonlyGeneral`** / **`readonlyCritical`** conforme o risco) — nunca dispare outro `orchestrator*` como worker.
 
 **Regra crítica para OpenCode:** se `requiresExistingWorktree: true` (`agent === "opencode"`), o worktree **já deve existir** antes de chamar `orca orchestration worker-start` (o que já é garantido porque você cria o worktree antes!). Omita `--effort` quando `effort` for `null`. Nunca troque de modelo ou provider silenciosamente se houver erro de cota — avise o dono em `Needs you`.
 
@@ -37,7 +39,7 @@ Perfis canônicos:
 ## 4. Fluxo Nível 2 (com Item + Needs you)
 
 1. Crie o Item: `orca bot item add --title '<resumo>' --done-means 'Implementado, validado e aprovado em review P0/P1'`.
-2. **Planejamento curto (read-only):** rode análise curta (direto ou worker `orchestratorSimple` com `--item <n>`) lendo `AGENTS.md`, `CONTRIBUTING.md` e arquivos relevantes.
+2. **Auditoria / coleta de contexto e plano curto (read-only):** você (o Bot `pera`) já é o orquestrador. Se precisar inspecionar arquivos, `AGENTS.md`, `CONTRIBUTING.md` ou auditar o estado atual antes de planejar, delegue a leitura/auditoria para um worker **`readonlySimple`** (ou **`readonlyGeneral`** em investigação mais profunda) com `--item <n>` — **NUNCA** dispare `orchestratorSimple` como worker. Com o relatório retornado, você mesmo monta o plano curto (arquivos + checks).
    - Se surgirem **>2 dúvidas de negócio ou risco estrutural**, coloque o Item em `Needs you` perguntando se sobe para Nível 3 (`pera-fase-1`) ou segue em Nível 2.
 3. **Aprovação do plano:** coloque o Item em `Needs you` com o plano curto (arquivos + checks) e opções `[Aprovar plano]` / `[Cancelar]`.
 4. **Preparar workspace (Bot):** após aprovação, crie o worktree (`orca worktree create --repo <sel> --name <slug> --base-branch <staging|main> --json`) e normalize a branch com:

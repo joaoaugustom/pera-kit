@@ -8,7 +8,8 @@ Estrutura unificada para operar o fluxo **PERA** (Nível 1, Nível 2 e Nível 3 
 
 - **Centro de Comando (Bot `pera`):** coordena demandas de Nível 2 e Nível 3 usando **Items**, **Needs you** (cards com botões de aprovação) e **Orca Orchestration** (`worker-start` / `send`).
 - **Separação rígida de responsabilidades:**
-  - **Bot `pera` (modelo forte):** dono de worktrees, branches convencionais, commit de congelamento TDD (`freeze-red`), auditoria de testes congelados (`check-frozen`), commit final, `git push`, PR e atualização de Issues/Items.
+  - **Bot `pera` (modelo forte):** dono de worktrees, branches convencionais, commit de congelamento TDD (`freeze-red`), auditoria de testes congelados (`check-frozen`), commit final, `git push`, PR e atualização de Issues/Items. Os perfis `orchestratorSimple` / `orchestratorGeneral` definem apenas o modelo do próprio Bot/coordenador (`orca bot set`) e **nunca** devem ser disparados como workers via `worker-start`.
+  - **Workers somente leitura (`readonlySimple` / `readonlyGeneral` / `readonlyCritical`):** toda auditoria, investigação, diagnóstico ou coleta de contexto antes de planejar/implementar (inclusive antes do plano curto do Nível 2) deve ser delegada a `readonlySimple` (ou `readonlyGeneral` / `readonlyCritical` conforme o risco), e o próprio Bot monta o plano com base no relatório.
   - **Workers implementadores (`opencode` / `codex` / `antigravity`):** apenas editam código/testes no worktree entregue e rodam validações locais (`test`, `lint`, `typecheck`, `build`). Proibidos de mexer em branch, commit, push ou PR.
   - **Workers revisores (`readonlyGeneral` / `readonlyCritical`):** estritamente somente leitura, foco exclusivo em P0/P1 confirmado + convergência cirúrgica (máx. 3 ciclos).
 - **Chats comuns de worktree:** continuam ideais para ajustes rápidos de **Nível 1** (1–2 linhas) ou **`$pera-review`** avulso.
@@ -66,3 +67,25 @@ node ~/.agents/pera/bin/pera-git-guard.mjs check-frozen /caminho/worktree <froze
 1. **OpenCode exige worktree existente para `--model`:** o Bot sempre cria o worktree primeiro (`orca worktree create --base-branch staging`) e só depois inicia o worker OpenCode naquele worktree.
 2. **DeepSeek no OpenCode (`effortsKnown: false` no probe):** o `orca agent models` retorna `effortsKnown: false` para `opencode/deepseek-v4.1-flash-free`, mas o modelo suporta `default`, `low`, `high` e `max` — por isso `implementerCritical` (e a alternativa OpenCode de `readonlyGeneral`) usam `"effort": "max"`.
 3. **Convivência com T3 Code:** `~/.t3/` foi mantido 100% intacto; as skills `pera-*` em `~/.agents/skills/` operam em modo dual (detectam automaticamente Orca vs T3 Code).
+
+---
+
+## 5. Permissões recomendadas do OpenCode (`~/.config/opencode/opencode.json`)
+
+> Este arquivo **não** é copiado nem sobrescrito por `scripts/install.mjs` ou `scripts/sync-from-local.mjs` porque costuma conter configuração pessoal de MCPs e tokens.
+
+Política recomendada no formato **V2** (*allow-by-default* + exceções sensíveis; a última regra que casar vence):
+
+- **`allow` automático (zero interrupção durante implementação):**
+  - `read` e `edit` no projeto (protegendo `.env*`, liberando `.env.example`);
+  - `external_directory` para `~/.agents/**`, `/tmp/**`, `/private/tmp/**` e `~/Developer/**`;
+  - `shell` (`*`) liberado para comandos compostos (`&&`, `|`), `orca`, builds, testes e leitura Git;
+  - MCP `github` somente leitura (`github_issue_read`, `github_get_*`, `github_list_*`, `github_search_*`, `github_pull_request_read`).
+- **`ask` (pede confirmação humana antes de executar):**
+  - Dependências: `*npm install*`, `*npm i *`, `*npm uninstall*`, `*pnpm add*`, `*yarn add*`;
+  - Git/GitHub de escrita: `*git commit*`, `*git checkout*`, `*git switch*`, `*git push*`, `*git reset*`, `*git clean*`, `*git rebase*`, `*git merge*`, `*git branch -D*`, `*git branch -d*`, `*gh pr create*`, `*gh pr merge*`, `*gh issue create*`, `*gh issue comment*`;
+  - Leitura de `.env*`, escrita no MCP `github_*` e qualquer chamada ao MCP `hostinger_*` (se configurado).
+- **`deny` (bloqueado sempre):**
+  - `*rm -rf*`, `*sudo *` e edição direta de `.env*`.
+
+> **Após editar `opencode.json`:** execute **`opencode reload`** para recarregar a configuração no daemon em background (novos workers ou o próximo turno passam a usar a política atualizada).
