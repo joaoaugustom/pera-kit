@@ -64,7 +64,7 @@ node ~/.agents/pera/bin/pera-git-guard.mjs check-frozen /caminho/worktree <froze
 
 ## 4. Pegadinhas do Orca já tratadas automaticamente
 
-1. **OpenCode exige worktree existente para `--model`:** o Bot sempre cria o worktree primeiro (`orca worktree create --base-branch staging`) e só depois inicia o worker OpenCode naquele worktree.
+1. **OpenCode exige worktree existente para `--model`:** em implementação, o Bot cria o worktree primeiro (`orca worktree create --base-branch staging`); em tarefas somente leitura (`readonly*`), o Bot aponta para o repositório principal (`--worktree path:<repoRoot>`) ou para o worktree já existente da tarefa — **nunca** cria worktree/branch extra só para leitura.
 2. **DeepSeek no OpenCode (`effortsKnown: false` no probe):** o `orca agent models` retorna `effortsKnown: false` para `opencode/deepseek-v4.1-flash-free`, mas o modelo suporta `default`, `low`, `high` e `max` — por isso `implementerCritical` (e a alternativa OpenCode de `readonlyGeneral`) usam `"effort": "max"`.
 3. **Convivência com T3 Code:** `~/.t3/` foi mantido 100% intacto; as skills `pera-*` em `~/.agents/skills/` operam em modo dual (detectam automaticamente Orca vs T3 Code).
 
@@ -89,3 +89,15 @@ Política recomendada no formato **V2** (*allow-by-default* + exceções sensív
   - `*rm -rf*`, `*sudo *` e edição direta de `.env*`.
 
 > **Após editar `opencode.json`:** execute **`opencode reload`** para recarregar a configuração no daemon em background (novos workers ou o próximo turno passam a usar a política atualizada).
+
+---
+
+## 6. Limpeza de Worktrees e Branches no Orca
+
+- **Regras automáticas do Orca (`orca workspace cleanup`):** `bot-workspaces`, `merged`, `unchanged` (1 dia) e `orchestration-workers` ativas, preservando `keepWhen: "uncommitted"` (nunca apaga alterações não commitadas).
+- **Auditoria / Fase 2 (`readonly*`):** o Bot **não cria worktree novo** — aponta direto para o repositório principal (`--worktree path:<repoRoot>`) ou para um worktree já existente da tarefa.
+- **Pós-merge ou descarte:** o Bot limpa worktree + branch local mergeada (sem `--force`; se houver alterações não commitadas, para e avisa antes):
+  ```bash
+  orca worktree rm --worktree <selector> --delete-branch --json
+  ```
+- **Limpeza manual sob demanda:** rode `orca workspace cleanup preview` para inspecionar e `orca workspace cleanup run` para aplicar.
