@@ -87,10 +87,16 @@ O kit define **9 perfis canônicos** (`orchestratorSimple`, `orchestratorGeneral
 - **No T3 Code:** abra `~/.t3/workflows/lib/models.ts` (no Windows: `%USERPROFILE%\.t3\workflows\lib\models.ts`).
   - Cada perfil já vem com alternativas comentadas para **OpenCode**, **Codex**, **Antigravity** e **Claude**.
   - Basta comentar o provider que você não usa e descomentar o que você tem ativo. O T3 Code aplica **hot-reload** automaticamente ao salvar.
-- **No Orca (opcional):** abra `~/.agents/pera/models.json` ou troque por CLI:
+- **No Orca (opcional):** abra `~/.agents/pera/models.json` (no Windows: `%USERPROFILE%\.agents\pera\models.json`) ou troque por CLI:
   ```bash
+  # macOS / Linux
   node ~/.agents/pera/bin/pera-model.mjs list
   node ~/.agents/pera/bin/pera-model.mjs switch implementerGeneral antigravity
+  ```
+  ```powershell
+  # Windows (PowerShell — o node.exe não expande ~)
+  node "$env:USERPROFILE\.agents\pera\bin\pera-model.mjs" list
+  node "$env:USERPROFILE\.agents\pera\bin\pera-model.mjs" switch implementerGeneral antigravity
   ```
 
 ### Passo B — Conecte o GitHub MCP no T3 Code

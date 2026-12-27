@@ -13,7 +13,7 @@ Coordenador PERA único para orquestrar desenvolvimento (Nível 1, Nível 2 e N�
 
 ## 2. Perfis de Modelos (`~/.agents/pera/models.json`)
 
-Antes de disparar qualquer worker, consulte o perfil ativo rodando:
+Antes de disparar qualquer worker, consulte o perfil ativo rodando (no Windows PowerShell, use `"$env:USERPROFILE\.agents\pera\bin\pera-model.mjs"`, pois `node.exe` não expande `~`):
 ```bash
 node ~/.agents/pera/bin/pera-model.mjs get <perfil> --json
 ```
@@ -44,7 +44,7 @@ Perfis canônicos:
    - Se surgirem **>2 dúvidas de negócio ou risco estrutural**, coloque o Item em `Needs you` perguntando se sobe para Nível 3 (`pera-fase-1`) ou segue em Nível 2.
 3. **Aprovação do plano:** coloque o Item em `Needs you` com o plano curto (arquivos + checks) e opções `[Aprovar plano]` / `[Cancelar]`.
 4. **Preparar workspace (Bot):** após aprovação, crie o worktree (`orca worktree create --repo <sel> --name <slug> --base-branch <staging|main> --json`) e normalize a branch com:
-   `node ~/.agents/pera/bin/pera-git-guard.mjs verify-workspace <worktreePath> --branch <branchName> --title '<task>' --auto-normalize`
+   `node ~/.agents/pera/bin/pera-git-guard.mjs verify-workspace <worktreePath> --branch <branchName> --title '<task>' --auto-normalize` *(Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" ...`)*
 5. **Implementação:** dispare worker `implementer*` com `orca orchestration worker-start --environment local --item <n> --worktree path:<worktreePath> <orcaFlags> --spec-file <arquivo>`, proibindo o worker de mexer em branch/commit/push/PR.
 6. **UI Check (se `hasUi: true`):** dispare worker `readonlyComputerUse` (`--item <n>`) usando `orca browser` em modo somente leitura.
 7. **Loop de Revisão Cirúrgica P0/P1 (Seção 6).**
@@ -64,13 +64,13 @@ Perfis canônicos:
 2. **Revisão 3A:** dispare **novo worker limpo** `readonlyGeneral`/`readonlyCritical` (P0/P1) verificando `git status` e `git diff`. Aplique o loop de revisão (Seção 6).
 3. **Congelamento 3A (Bot):**
    - Se `APPROVED` sem bloqueios (auto-aprovação padrão; ou após `Needs you` se houver pendência/exceção), rode:
-     `node ~/.agents/pera/bin/pera-git-guard.mjs freeze-red <worktreePath> <issueNumber> <testFiles...>`
+     `node ~/.agents/pera/bin/pera-git-guard.mjs freeze-red <worktreePath> <issueNumber> <testFiles...>` *(Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" ...`)*
    - Salve o `commitSha` (`frozenSha`) e a lista de `testFiles` em um comentário do Item (`orca bot item comment <n>`).
 4. **Fase 3B (Green em worker 100% limpo):**
    - Dispare um **NOVO** worker `implementer*` (NUNCA reutilize a thread da 3A!) no mesmo worktree, informando o `frozenSha`, os arquivos congelados e a trava `TDD_IMMUTABILITY_LOCK`: proibido editar/enfraquecer/pular qualquer teste congelado; se houver erro legítimo no teste, parar e reportar `escapeHatchTriggered: true` + motivo.
    - Se o worker acionar rota de fuga, pause imediatamente em `Needs you` (`[Parar para ajuste manual]` / `[Seguir para revisão]`).
 5. **Auditoria determinística de imutabilidade (Bot):** antes da revisão 3B, rode:
-   `node ~/.agents/pera/bin/pera-git-guard.mjs check-frozen <worktreePath> <frozenSha> <testFiles...>`
+   `node ~/.agents/pera/bin/pera-git-guard.mjs check-frozen <worktreePath> <frozenSha> <testFiles...>` *(Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" ...`)*
    - Se sair com código `2` (`frozenTestsUntouched: false`), trate como bloqueio P0 imediato.
 6. **UI Check (se `hasUi: true`):** worker `readonlyComputerUse` com `orca browser`.
 7. **Loop de Revisão 3B (Seção 6)** passando também o resultado do `check-frozen`.

@@ -13,7 +13,7 @@ Executa auditoria técnica independente e estritamente somente leitura em contex
    - Use `readonlyGeneral` para tarefas normais.
    - Use `readonlyCritical` para tarefas de risco material (migrations, segurança, secrets, contratos críticos, fusos/UTC, auditoria de testes congelados).
 2. **Delegue em contexto limpo conforme o ambiente:**
-   - **No Orca:** resolva o perfil com `node ~/.agents/pera/bin/pera-model.mjs get <perfil> --json`, grave o brief em um arquivo temporário e dispare um **novo worker limpo** via:
+   - **No Orca:** resolva o perfil com `node ~/.agents/pera/bin/pera-model.mjs get <perfil> --json` (Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-model.mjs" get <perfil> --json`, pois o `node.exe` não expande `~`), grave o brief em um arquivo temporário e dispare um **novo worker limpo** via:
      `orca orchestration worker-start --environment local --worktree current <orcaFlags> --spec-file <arquivo>` *(em Bot, adicione `--item <n>` e `--worktree path:<worktreePath>` quando revisar outro worktree)*.
    - **No T3 Code:** leia `~/.t3/workflows/lib/models.ts` e delegue via `delegate_task` (`role: "review"`) mapeando `instanceId` → `target.providerInstanceId`, `model` → `target.model`, `options` → `target.options` (veja `pera-models`).
    - Passe no brief **apenas**:

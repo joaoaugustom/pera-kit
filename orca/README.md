@@ -30,8 +30,10 @@ Estrutura unificada para operar o fluxo **PERA** (Nível 1, Nível 2 e Nível 3 
 ## 3. Comandos Rápidos
 
 ### Ver ou trocar perfis de modelo (quando bater cota de 5h)
+> **No Windows (PowerShell):** substitua `~/.agents/pera/...` por `"$env:USERPROFILE\.agents\pera\..."`, pois o `node.exe` não expande `~` quando chamado pelo PowerShell.
+
 ```bash
-# Listar todos os 9 perfis ativos
+# macOS / Linux — Listar todos os 9 perfis ativos
 node ~/.agents/pera/bin/pera-model.mjs list
 
 # Obter flags prontas para um perfil
@@ -40,6 +42,13 @@ node ~/.agents/pera/bin/pera-model.mjs get implementerGeneral --json
 # Trocar um perfil para outra assinatura/provider em 1 comando
 node ~/.agents/pera/bin/pera-model.mjs switch implementerGeneral antigravity
 node ~/.agents/pera/bin/pera-model.mjs switch readonlyCritical codex
+```
+
+```powershell
+# Windows (PowerShell)
+node "$env:USERPROFILE\.agents\pera\bin\pera-model.mjs" list
+node "$env:USERPROFILE\.agents\pera\bin\pera-model.mjs" get implementerGeneral --json
+node "$env:USERPROFILE\.agents\pera\bin\pera-model.mjs" switch implementerGeneral antigravity
 ```
 
 ### Trocar o cérebro do Bot `pera`
@@ -60,6 +69,13 @@ node ~/.agents/pera/bin/pera-git-guard.mjs freeze-red /caminho/worktree 142 test
 node ~/.agents/pera/bin/pera-git-guard.mjs check-frozen /caminho/worktree <frozenSha> tests/foo.test.ts
 ```
 
+```powershell
+# Windows (PowerShell)
+node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" verify-workspace D:\caminho\worktree --branch feat/minha-feature --auto-normalize
+node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" freeze-red D:\caminho\worktree 142 tests/foo.test.ts
+node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" check-frozen D:\caminho\worktree <frozenSha> tests/foo.test.ts
+```
+
 ---
 
 ## 4. Pegadinhas do Orca já tratadas automaticamente
@@ -78,7 +94,7 @@ Política recomendada no formato **V2** (*allow-by-default* + exceções sensív
 
 - **`allow` automático (zero interrupção durante implementação):**
   - `read` e `edit` no projeto (protegendo `.env*`, liberando `.env.example`);
-  - `external_directory` para `~/.agents/**`, `/tmp/**`, `/private/tmp/**` e `~/Developer/**`;
+  - `external_directory` para `~/.agents/**`, `/tmp/**`, `/private/tmp/**` e `~/Developer/**` (no Windows, adapte para `%USERPROFILE%/.agents/**`, `%TEMP%/**` e a pasta raiz onde ficam seus repositórios, ex.: `D:/Developer/**`);
   - `shell` (`*`) liberado para comandos compostos (`&&`, `|`), `orca`, builds, testes e leitura Git;
   - MCP `github` somente leitura (`github_issue_read`, `github_get_*`, `github_list_*`, `github_search_*`, `github_pull_request_read`).
 - **`ask` (pede confirmação humana antes de executar):**
