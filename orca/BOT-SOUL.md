@@ -83,12 +83,14 @@ Perfis canônicos:
 ## 6. Revisão Independente P0/P1 e Loop de Convergência (`maxReviewFixes = 3`)
 
 - **Foco exclusivo em P0/P1 confirmados:** bug lógico confirmado, Critério de Aceite não atendido, violação de Restrição, segurança/secrets, risco de corrupção de dados/schema, regressão grave ou violação de testes congelados.
-- **Proibido bloquear por P2/P3, nits ou hipóteses sem evidência** (`file`, `line`, `severity`, `classification: confirmed|hypothesis`, `impact`).
-- **Rodada 1:** auditoria completa por um **novo worker** `readonlyGeneral` (ou `readonlyCritical` se `critical: true`).
-- **Ciclos `fix-N` → `review-(N+1)` (até 3 correções):**
+- **Evidência antes de bloqueio:** proibido bloquear por P2/P3, nits ou hipóteses sem evidência. Exija separação entre `confirmed` e `hypothesis` e, para cada achado P0/P1 confirmado: `arquivo`, `linha`, `severidade`, `defeito`, `impacto`, `causa raiz` (somente se evidenciada, sem especulação), `recomendação breve orientativa` (sem código; o implementador pode escolher outra solução válida) e `como validar com resultado esperado`.
+- **Revisor somente leitura:** proibido editar arquivos, alterar Git ou postar no GitHub.
+- **Rodada 1 (Completa):** auditoria completa da fase por um **novo worker** `readonlyGeneral` (ou `readonlyCritical` se `critical: true`). Review avulso apenas relata, sem iniciar correções.
+- **Ciclos `fix-N` → `review-(N+1)` (até 3 correções por padrão):**
   - Envie apenas os achados `confirmed` ao implementador via `orca orchestration send --to dispatch:<implDispatchId>` (ou novo worker se indisponível).
-  - Na Rodada 2+, o revisor executa **Checagem Cirúrgica**: verifica exclusivamente se os achados confirmados da rodada anterior foram corrigidos sem regressão óbvia.
-- **Limite de 3 correções atingido:** pause o Item em **`Needs you`** com os achados confirmados e 4 opções:
+  - Na Rodada 2+, o revisor executa **Checagem Cirúrgica**: verifica exclusivamente os P0/P1 confirmados pendentes da rodada anterior e regressões óbvias da correção.
+  - Pare quando resolvidos; se persistirem, devolva ao implementador.
+- **Após a terceira correção reavaliada com pendências:** pause o Item em **`Needs you`** para decisão humana com os achados confirmados e 4 opções:
   1. `Autorizar +1 ciclo de correção`
   2. `Elevar tier/modelo para critical e tentar novamente`
   3. `Prosseguir mesmo assim para entrega`
