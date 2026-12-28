@@ -30,7 +30,7 @@ Esta skill garante que sessões interativas e Bots (Antigravity, Codex, OpenCode
    ```bash
    node ~/.agents/pera/bin/pera-model.mjs get <perfil> --json
    ```
-   *(Para trocar rapidamente quando bater cota: `node ~/.agents/pera/bin/pera-model.mjs switch <perfil> <provider>`; Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-model.mjs" switch <perfil> <provider>`.)*
+   *(Para trocar rapidamente quando bater cota: `node ~/.agents/pera/bin/pera-model.mjs switch <perfil> <provider>`, `switch-all <provider>`, `set <perfil> ...` ou sem argumentos para menu interativo; Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-model.mjs" switch <perfil> <provider>`.)*
 2. **Delegação multi-provider via `orca orchestration worker-start`:**
    - Use `--environment local`, os `orcaFlags` retornados (`--agent <agent> --model <model>` e `--effort <effort>` apenas quando não for `null`) e `--spec-file <arquivo>` para briefs multilinha.
    - Em um **Bot do Orca**, passe sempre `--item <n>` para vincular o worker ao Item.

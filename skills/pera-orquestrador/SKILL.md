@@ -105,7 +105,7 @@ No Orca não há workflows em TypeScript/Effect — a orquestração usa **Items
 5. **Nível 3 Fase 3 Sem TDD (`TDD: NÃO`):** crie worktree + `verify-workspace` → `implementer*` (implementação enxuta sem testes unitários desnecessários) → se `hasUi`, `orca browser` → loop de revisão P0/P1 (máx. 3 correções).
 6. **Blocos `PARALLEL` vs `SEQUENTIAL`:** use `orca orchestration run-create` e crie 1 worktree dedicado por bloco paralelo antes de lançar os workers simultaneamente.
 
-*(Detalhes completos do protocolo do Bot em `~/.agents/pera/BOT-SOUL.md` e guia em `~/.agents/pera/README.md`.)*
+*(Leia o [guia unificado PERA](../../GUIA-PERA.md); após instalar, ele fica em `~/.agents/pera/GUIA-PERA.md`. O protocolo do Bot está em `~/.agents/pera/BOT-SOUL.md`.)*
 
 ---
 

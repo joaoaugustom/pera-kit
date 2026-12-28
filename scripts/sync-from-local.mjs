@@ -1,6 +1,14 @@
 #!/usr/bin/env node
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+} from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -26,7 +34,10 @@ const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const home = homedir();
 
 const ALLOWLIST = [
-  // T3 Code workflows + guia
+  // Guia PERA compartilhado
+  { src: ".agents/pera/GUIA-PERA.md", dest: "GUIA-PERA.md" },
+
+  // T3 Code workflows
   { src: ".t3/workflows/nivel-2.ts", dest: "t3/workflows/nivel-2.ts" },
   {
     src: ".t3/workflows/nivel-3-fase-3-tdd.ts",
@@ -42,32 +53,8 @@ const ALLOWLIST = [
     dest: "t3/workflows/lib/models.ts",
     isModel: true,
   },
-  { src: ".t3/GUIA-PERA-T3CODE.md", dest: "t3/GUIA-PERA-T3CODE.md" },
-
-  // Skills PERA
-  {
-    src: ".agents/skills/pera-orquestrador/SKILL.md",
-    dest: "skills/pera-orquestrador/SKILL.md",
-  },
-  {
-    src: ".agents/skills/pera-fase-1/SKILL.md",
-    dest: "skills/pera-fase-1/SKILL.md",
-  },
-  {
-    src: ".agents/skills/pera-fase-2/SKILL.md",
-    dest: "skills/pera-fase-2/SKILL.md",
-  },
-  {
-    src: ".agents/skills/pera-models/SKILL.md",
-    dest: "skills/pera-models/SKILL.md",
-  },
-  {
-    src: ".agents/skills/pera-review/SKILL.md",
-    dest: "skills/pera-review/SKILL.md",
-  },
 
   // Orca PERA
-  { src: ".agents/pera/README.md", dest: "orca/README.md" },
   { src: ".agents/pera/BOT-SOUL.md", dest: "orca/BOT-SOUL.md" },
   { src: ".agents/pera/models.json", dest: "orca/models.json", isModel: true },
   {
@@ -80,8 +67,43 @@ const ALLOWLIST = [
   },
 ];
 
+const KIT_SKILLS = [
+  "pera-orquestrador",
+  "pera-fase-1",
+  "pera-fase-2",
+  "pera-models",
+  "pera-review",
+];
+
+function walkFilesRecursive(dirPath, baseDir = dirPath) {
+  if (!existsSync(dirPath)) return [];
+  const results = [];
+  for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
+    const full = join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFilesRecursive(full, baseDir));
+    } else if (entry.isFile()) {
+      results.push(relative(baseDir, full).split(sep).join("/"));
+    }
+  }
+  return results.sort();
+}
+
+function removeEmptyParentDirs(filePath, stopDir) {
+  const stop = resolve(stopDir);
+  let dir = dirname(resolve(filePath));
+  while (dir !== stop) {
+    if (!existsSync(dir) || readdirSync(dir).length > 0) break;
+    rmSync(dir, { recursive: true, force: true });
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+}
+
 let copied = 0;
 let skipped = 0;
+let removed = 0;
 
 for (const item of ALLOWLIST) {
   if (item.isModel && skipModels) {
@@ -103,8 +125,42 @@ for (const item of ALLOWLIST) {
   copied++;
 }
 
+// Sincroniza o diretório inteiro de cada skill do kit (e remove arquivos que não existem mais localmente)
+for (const skillName of KIT_SKILLS) {
+  const localSkillDir = join(home, ".agents", "skills", skillName);
+  const repoSkillDir = join(repoRoot, "skills", skillName);
+
+  if (!existsSync(localSkillDir)) {
+    console.warn(`[AVISO] Skill não encontrada localmente, pulando: ${localSkillDir}`);
+    skipped++;
+    continue;
+  }
+
+  const localFiles = walkFilesRecursive(localSkillDir);
+  const localSet = new Set(localFiles);
+
+  for (const rel of localFiles) {
+    const srcPath = join(localSkillDir, ...rel.split("/"));
+    const destPath = join(repoSkillDir, ...rel.split("/"));
+    mkdirSync(dirname(destPath), { recursive: true });
+    copyFileSync(srcPath, destPath);
+    copied++;
+  }
+
+  if (existsSync(repoSkillDir)) {
+    for (const rel of walkFilesRecursive(repoSkillDir)) {
+      if (!localSet.has(rel)) {
+        const destPath = join(repoSkillDir, ...rel.split("/"));
+        unlinkSync(destPath);
+        removeEmptyParentDirs(destPath, repoSkillDir);
+        removed++;
+      }
+    }
+  }
+}
+
 console.log(
-  `==> Sincronização concluída (${copied} arquivo(s) copiados, ${skipped} pulados).`,
+  `==> Sincronização concluída (${copied} arquivo(s) copiados, ${removed} removidos, ${skipped} pulados).`,
 );
 
 // Checagem de compatibilidade Windows em prompts.ts
