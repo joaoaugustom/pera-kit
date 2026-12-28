@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Fonte única de verdade para os 9 perfis canônicos PERA no Orca (com alternativas para troca rápida de assinatura/cota).",
+  "description": "Fonte única de verdade para os 10 perfis canônicos PERA no Orca (com alternativas para troca rápida de assinatura/cota).",
   "profiles": {
     "orchestratorSimple": {
       "role": "Orquestração simples, Nível 2, roteamento e planejamentos leves",
@@ -122,6 +122,17 @@
         "codex": { "agent": "codex", "model": "gpt-6.1-terra", "effort": "high" },
         "antigravity": { "agent": "antigravity", "model": "gemini-helium", "effort": "medium" },
         "claude": { "agent": "claude", "model": "claude-sonnet-5-6", "effort": "low" }
+      }
+    },
+    "readonlyResearch": {
+      "role": "Pesquisa web ampla e exploratória, sem alvo ou escopo definido (somente leitura; exclusivo antigravity)",
+      "active": {
+        "agent": "antigravity",
+        "model": "gemini-helium",
+        "effort": "high"
+      },
+      "alternatives": {
+        "antigravity": { "agent": "antigravity", "model": "gemini-helium", "effort": "high" }
       }
     }
   }

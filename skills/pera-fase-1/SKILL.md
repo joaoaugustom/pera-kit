@@ -26,3 +26,5 @@ Conduz a etapa de alinhamento de negócio para demandas de **Nível 3** antes de
    - **Somente após aprovação**, crie a(s) Issue(s) no GitHub com esse conteúdo no corpo (preferindo o MCP do GitHub `issue_write`, usando `gh` apenas como fallback com `--body-file`).
 6. **Parada final:**
    - Ao concluir a criação da(s) Issue(s), pare, informe o(s) link(s)/número(s) e pergunte se o usuário deseja seguir para o Planejamento Técnico (Fase 2 / skill `pera-fase-2`).
+
+*(Opcional — pesquisa externa:* a Fase 1 não exige etapa de pesquisa. Se surgir necessidade real de pesquisa web ampla e exploratória sem alvo ou escopo definido, delegue para **`readonlyResearch`** via `pera-models` — exclusivo `antigravity`, somente leitura, priorizando fontes primárias, confrontando fontes, com links e separando inferências. Consultas simples ou delimitadas ficam em **`readonlySimple`**, escalando apenas se virar exploratória; nunca faça troca silenciosa.)*

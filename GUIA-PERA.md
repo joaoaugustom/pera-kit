@@ -57,7 +57,7 @@ Mini-PRD derivado autossuficiente, dependências explícitas e plano próprio.
 | `$pera-models` | Resolve os perfis e delega com provider, modelo e opções da configuração ativa de cada ambiente. |
 | `$pera-review` | Revisão independente, somente leitura, limitada a achados P0/P1 confirmados e ao teto 1+1. |
 
-## 3. Os nove perfis
+## 3. Os dez perfis
 
 Os nomes são canônicos nos dois ambientes; providers, modelos e opções são
 configurados separadamente.
@@ -69,10 +69,18 @@ configurados separadamente.
 | `implementerSimple` | Implementação simples e mecânica. |
 | `implementerGeneral` | Implementação padrão. |
 | `implementerCritical` | Implementação complexa ou de risco: banco, UTC e contratos críticos. |
-| `readonlySimple` | Pesquisa e auditoria simples, sem escrita. |
+| `readonlySimple` | Pesquisa e auditoria simples ou delimitada, sem escrita. |
 | `readonlyGeneral` | Investigação e revisão normal, sem escrita. |
 | `readonlyCritical` | Investigação e revisão de alto risco, sem escrita. |
 | `readonlyComputerUse` | Inspeção visual/UI no navegador, sem editar o produto. |
+| `readonlyResearch` | Pesquisa web ampla e exploratória, sem alvo ou escopo definido (somente leitura; exclusivo `antigravity`). |
+
+`readonlyResearch` é exclusivo de `antigravity` (`gemini-helium`, `high`) e é
+protegido de `switch-all` (inclusive com `--force`), aparecendo em `skipped`.
+Use-o apenas quando a demanda exigir pesquisa web ampla e exploratória —
+priorize fontes primárias, confronte fontes, inclua links e separe fatos de
+inferências. Consultas simples ou delimitadas ficam em `readonlySimple` (escale
+se virar exploratória). Não é etapa obrigatória e não há troca silenciosa.
 
 Use a configuração vigente como fonte da escolha concreta, sem assumir que o
 provider ativo continua igual:

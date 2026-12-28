@@ -1,4 +1,4 @@
-// Fonte única de verdade para os 9 perfis de modelos no T3 Code (Workflows + Skills).
+// Fonte única de verdade para os 10 perfis de modelos no T3 Code (Workflows + Skills).
 // Edições aqui disparam hot-reload automático nos workflows.
 // Para trocar o provider de um perfil, comente o ativo e descomente o desejado.
 
@@ -102,6 +102,13 @@ export const PROFILES = {
   readonlyComputerUse: { instanceId: "antigravity", model: "gemini-helium", options: [{ id: "thought_level", value: "medium" }] },
   // readonlyComputerUse: { instanceId: "opencode", model: "", options: [{ id: "variant", value: "" }] },
   // readonlyComputerUse: { instanceId: "claudeAgent", model: "claude-sonnet-5-6", options: [{ id: "effort", value: "low" }] },
+
+  // 10. Read-only Research (pesquisa web ampla/exploratória sem alvo ou escopo definido; exclusivo antigravity)
+  readonlyResearch: {
+    instanceId: "antigravity",
+    model: "gemini-helium",
+    options: [{ id: "thought_level", value: "high" }],
+  },
 } as const satisfies Record<string, ModelProfile>;
 
 export const DEFAULT_RUNTIME_MODE = "auto" as const;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Resolve e gerencia os 9 perfis canônicos PERA em ~/.agents/pera/models.json para o Orca.
+// Resolve e gerencia os 10 perfis canônicos PERA em ~/.agents/pera/models.json para o Orca.
 
 import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -11,6 +11,7 @@ const MODELS_PATH = process.env.PERA_MODELS_PATH || join(__dirname, "..", "model
 
 const VALID_AGENTS = new Set(["codex", "antigravity", "claude", "opencode"]);
 const VALID_EFFORTS = new Set(["minimal", "low", "medium", "high", "xhigh", "max"]);
+const SWITCH_ALL_PROTECTED_PROFILES = new Set(["readonlyResearch"]);
 
 function loadModels() {
   return JSON.parse(readFileSync(MODELS_PATH, "utf8"));
@@ -91,7 +92,7 @@ function usage() {
       "Perfis canônicos:",
       "  orchestratorSimple | orchestratorGeneral",
       "  implementerSimple  | implementerGeneral  | implementerCritical",
-      "  readonlySimple     | readonlyGeneral     | readonlyCritical | readonlyComputerUse",
+      "  readonlySimple     | readonlyGeneral     | readonlyCritical | readonlyComputerUse | readonlyResearch",
     ].join("\n"),
   );
   process.exit(1);
@@ -167,8 +168,14 @@ function runSwitchAll(config, profiles, provider, { dryRun = false, force = fals
   }
   const switched = [];
   const skipped = [];
+  const protectedSkipped = [];
 
   for (const [name, entry] of Object.entries(profiles)) {
+    if (SWITCH_ALL_PROTECTED_PROFILES.has(name)) {
+      skipped.push(name);
+      protectedSkipped.push(name);
+      continue;
+    }
     const alt = entry.alternatives?.[provider];
     if (!alt) {
       skipped.push(name);
@@ -209,8 +216,11 @@ function runSwitchAll(config, profiles, provider, { dryRun = false, force = fals
       }
     }
     if (skipped.length > 0) {
-      console.log(`\nIgnorados (sem alternativa "${provider}") (${skipped.length}):`);
-      console.log(`  ${skipped.join(", ")}`);
+      const details = skipped.map((name) =>
+        protectedSkipped.includes(name) ? `${name} (protegido de switch-all)` : name,
+      );
+      console.log(`\nIgnorados (${skipped.length}):`);
+      console.log(`  ${details.join(", ")}`);
     }
   }
 }
@@ -227,7 +237,8 @@ async function runInteractive() {
       console.log(`Arquivo: ${MODELS_PATH}\n`);
       names.forEach((name, idx) => {
         const entry = profiles[name];
-        console.log(`  ${String(idx + 1).padStart(2)}. ${name.padEnd(20)} -> ${formatActiveShort(entry.active)}`);
+        const tag = SWITCH_ALL_PROTECTED_PROFILES.has(name) ? " [protegido de switch-all]" : "";
+        console.log(`  ${String(idx + 1).padStart(2)}. ${name.padEnd(20)} -> ${formatActiveShort(entry.active)}${tag}`);
       });
       const allIdx = names.length + 1;
       const exitIdx = names.length + 2;
