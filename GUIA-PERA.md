@@ -55,7 +55,7 @@ Mini-PRD derivado autossuficiente, dependências explícitas e plano próprio.
 | `$pera-fase-1` | Entrevista de negócio e Mini-PRD da Fase 1; cria Issue após aprovação. |
 | `$pera-fase-2` | Planejamento técnico da Fase 2 em modo `/plan`, estritamente somente leitura; publica após aprovação. |
 | `$pera-models` | Resolve os perfis e delega com provider, modelo e opções da configuração ativa de cada ambiente. |
-| `$pera-review` | Revisão independente, somente leitura, limitada a achados P0/P1 confirmados e ao teto 1+1. |
+| `$pera-review` | Revisão independente, somente leitura, limitada a achados P0/P1 confirmados (avulsa apenas relata; em fluxo, 1 completa + até 3 ciclos cirúrgicos por padrão). |
 
 ## 3. Os dez perfis
 
@@ -123,15 +123,20 @@ Sem worktree, rode um único bloco por vez no mesmo diretório.
 O bloqueio é exclusivo para P0/P1 confirmados: defeito lógico, Critério de
 Aceite não atendido, violação de restrição aprovada, falha de segurança,
 exposição de secrets, risco de corrupção de dados/schema, regressão grave ou
-alteração de teste congelado. Exija arquivo, linha e impacto concreto.
+alteração de teste congelado. Para cada achado confirmado, exija arquivo, linha,
+severidade, defeito, impacto, causa raiz (somente se evidenciada, sem
+especulação), recomendação breve orientativa (sem código; o implementador pode
+escolher outra solução válida) e como validar com resultado esperado.
 Hipóteses, P2/P3, nits e questões já cobertas por lint/typecheck/CI não
 bloqueiam.
 
-Na revisão avulsa `$pera-review`, a Rodada 1 examina o diff todo; a Rodada 2
-verifica exclusivamente os P0/P1 confirmados anteriores. Workflows podem
-permitir até três ciclos de correção e revisão cirúrgica por padrão; ao chegar
-ao limite, apresentam um checkpoint humano. Revisores não editam arquivos,
-alteram Git nem publicam no GitHub.
+O padrão é uma revisão completa por fase seguida de até **3 ciclos** de
+correção pelo implementador e revisão cirúrgica apenas dos P0/P1 confirmados
+pendentes da rodada anterior e regressões óbvias da correção. Pare quando
+resolvidos; se persistirem, devolva ao implementador; após a terceira correção
+reavaliada com pendências, peça decisão humana (`Needs you` no bot). Review
+avulso apenas relata os achados, sem iniciar correções. Revisores atuam em modo
+somente leitura (não editam arquivos, alteram Git nem publicam no GitHub).
 
 ## 5. Aprovações e propriedade das ações
 
