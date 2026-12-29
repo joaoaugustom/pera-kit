@@ -73,14 +73,23 @@ configurados separadamente.
 | `readonlyGeneral` | Investigação e revisão normal, sem escrita. |
 | `readonlyCritical` | Investigação e revisão de alto risco, sem escrita. |
 | `readonlyComputerUse` | Inspeção visual/UI no navegador, sem editar o produto. |
-| `readonlyResearch` | Pesquisa web ampla e exploratória, sem alvo ou escopo definido (somente leitura; exclusivo `antigravity`). |
+| `readonlyResearch` | Pesquisa web ampla, extensa ou exploratória (múltiplas fontes, descoberta ou síntese comparativa, mesmo com objetivo definido; somente leitura; exclusivo `antigravity`). |
 
 `readonlyResearch` é exclusivo de `antigravity` (`gemini-helium`, `high`) e é
 protegido de `switch-all` (inclusive com `--force`), aparecendo em `skipped`.
-Use-o apenas quando a demanda exigir pesquisa web ampla e exploratória —
-priorize fontes primárias, confronte fontes, inclua links e separe fatos de
-inferências. Consultas simples ou delimitadas ficam em `readonlySimple` (escale
-se virar exploratória). Não é etapa obrigatória e não há troca silenciosa.
+Avalie o esforço de descoberta, volume e diversidade das fontes antes de
+delegar (sem limites numéricos rígidos): consultas pontuais ou delimitadas
+(ex.: doc oficial específica, 1–6 sites oficiais) ficam em `readonlySimple`;
+pesquisas extensas ou multi-fonte (ex.: dezenas de sites, fóruns, reviews,
+artigos científicos, múltiplas fontes desconhecidas) vão diretamente para
+`readonlyResearch` — priorize fontes primárias, confronte fontes, inclua links
+e separe fatos de inferências. Se uma consulta simples crescer, escale
+preservando resultados já obtidos. Não é etapa obrigatória e não há troca
+silenciosa.
+
+**Validação visual (`readonlyComputerUse`):**
+- **Servidor local (`pera-server.mjs`):** em `hasUi: true` sem ambiente remoto, o implementador executa `start`, o orquestrador confirma com `status`, e ao final coordena `stop`. O `readonlyComputerUse` tem exceção operacional limitada a `1` tentativa de `restart` (e `start` em auditoria avulsa); permanecem proibidas alterações de código, dependências, config e Git. Em ambiente remoto, pule `server start`.
+- **Acesso autenticado remoto:** use `TEST_SITE_URL`, `TEST_SITE_USERNAME` e `TEST_SITE_PASSWORD` lidos somente do `.env` do repositório principal correspondente ao worktree (nunca copiado, nunca executado como shell, nunca exposto em URLs/logs/prompts/relatórios e restrito à origem HTTPS autorizada). Limpe o contexto autenticado após validar. Se o mecanismo de autenticação disponível não garantir proteção, use alternativa segura ou reporte bloqueio.
 
 Use a configuração vigente como fonte da escolha concreta, sem assumir que o
 provider ativo continua igual:

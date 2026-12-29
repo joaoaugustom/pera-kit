@@ -816,6 +816,8 @@ function main() {
       ["orca/BOT-SOUL.md", ".agents/pera/BOT-SOUL.md", false],
       ["orca/bin/pera-model.mjs", ".agents/pera/bin/pera-model.mjs", true],
       ["orca/bin/pera-git-guard.mjs", ".agents/pera/bin/pera-git-guard.mjs", true],
+      ["orca/bin/pera-server.mjs", ".agents/pera/bin/pera-server.mjs", true],
+      ["orca/bin/pera-auth-fetch.mjs", ".agents/pera/bin/pera-auth-fetch.mjs", true],
     ];
 
     for (const [relSrc, relDest, executable] of orcaManaged) {
