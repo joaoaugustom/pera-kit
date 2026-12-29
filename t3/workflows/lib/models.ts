@@ -36,11 +36,11 @@ export const PROFILES = {
   // 3. Implementador simples (tarefas simples)
   implementerSimple: {
     instanceId: "opencode",
-    model: "opencode/muse-ember-1.1-free",
-    options: [{ id: "variant", value: "low" }],
+    model: "opencode/hy4-flash-free",
+    options: [{ id: "variant", value: "high" }],
   },
   //implementerSimple: { instanceId: "antigravity", model: "gemini-helium", options: [{ id: "thought_level", value: "low" }] },
-  // implementerSimple: { instanceId: "codex", model: "gpt-6-luna", options: [{ id: "reasoningEffort", value: "xhigh" }] },
+  // implementerSimple: { instanceId: "codex", model: "gpt-6-luna", options: [{ id: "reasoningEffort", value: "high" }] },
   // implementerSimple: { instanceId: "claudeAgent", model: "claude-haiku-5-5", options: [{ id: "effort", value: "medium" }] },
 
   // 4. Implementador geral (tarefas normais)
@@ -50,7 +50,7 @@ export const PROFILES = {
     options: [{ id: "variant", value: "max" }],
   },
   //implementerGeneral: { instanceId: "antigravity", model: "gemini-helium", options: [{ id: "thought_level", value: "low" }] },
-  // implementerGeneral: { instanceId: "codex", model: "gpt-6-luna", options: [{ id: "reasoningEffort", value: "max" }] },
+  // implementerGeneral: { instanceId: "codex", model: "gpt-6-luna", options: [{ id: "reasoningEffort", value: "xhigh" }] },
   // implementerGeneral: { instanceId: "claudeAgent", model: "claude-haiku-5-5", options: [{ id: "effort", value: "high" }] },
 
   // 5. Implementador crítico (tarefas difíceis e complexas)
@@ -60,7 +60,7 @@ export const PROFILES = {
     options: [{ id: "variant", value: "max" }],
   },
   //implementerCritical: { instanceId: "antigravity", model: "gemini-helium", options: [{ id: "thought_level", value: "medium" }] },
-  // implementerCritical: { instanceId: "codex", model: "gpt-6.3-astra", options: [{ id: "reasoningEffort", value: "low" }] },
+  // implementerCritical: { instanceId: "codex", model: "gpt-6-luna", options: [{ id: "reasoningEffort", value: "max" }] },
   // implementerCritical: { instanceId: "claudeAgent", model: "claude-sonnet-5-6", options: [{ id: "effort", value: "low" }] },
 
   // 6. Read-only simples (pesquisas/auditoria simples)
@@ -70,17 +70,17 @@ export const PROFILES = {
     options: [{ id: "variant", value: "max" }],
   },
   //readonlySimple: { instanceId: "antigravity", model: "gemini-helium", options: [{ id: "thought_level", value: "medium" }] },
-  // readonlySimple: { instanceId: "codex", model: "gpt-6.3-astra", options: [{ id: "reasoningEffort", value: "low" }] },
+  // readonlySimple: { instanceId: "codex", model: "gpt-6-luna", options: [{ id: "reasoningEffort", value: "max" }] },
   // readonlySimple: { instanceId: "claudeAgent", model: "claude-sonnet-5-6", options: [{ id: "effort", value: "low" }] },
 
   // 7. Read-only geral (pesquisas/auditoria e review normais)
   readonlyGeneral: {
     instanceId: "antigravity",
-    model: "gemini-4-neon",
-    options: [{ id: "thought_level", value: "medium" }],
+    model: "gemini-helium",
+    options: [{ id: "thought_level", value: "xhigh" }],
   },
-  // readonlyGeneral: { instanceId: "opencode", model: "opencode/deepseek-v4.1-flash-free", options: [{ id: "variant", value: "max" }] },
-  // readonlyGeneral: { instanceId: "codex", model: "gpt-6.3-astra", options: [{ id: "reasoningEffort", value: "medium" }] },
+  // readonlyGeneral: { instanceId: "opencode", model: "opencode/deepseek-v4.1-flash-free", options: [{ id: "variant", value: "low" }] },
+  // readonlyGeneral: { instanceId: "codex", model: "gpt-6.3-astra", options: [{ id: "reasoningEffort", value: "low" }] },
   // readonlyGeneral: { instanceId: "claudeAgent", model: "claude-sonnet-5-6", options: [{ id: "effort", value: "medium" }] },
 
   // 8. Read-only critical (pesquisas/auditoria e review difíceis e complexos)
@@ -90,14 +90,14 @@ export const PROFILES = {
     //options: [{ id: "reasoningEffort", value: "high" }],
   //},
   readonlyCritical: { instanceId: "antigravity", model: "gemini-4-neon", options: [{ id: "thought_level", value: "high" }] },
-  // readonlyCritical: { instanceId: "opencode", model: "", options: [{ id: "variant", value: "" }] },
+  // readonlyCritical: { instanceId: "opencode", model: "opencode/deepseek-v4.1-flash-free", options: [{ id: "variant", value: "max" }] },
   // readonlyCritical: { instanceId: "claudeAgent", model: "claude-opus-5-6", options: [{ id: "effort", value: "low" }] },
 
   // 9. Read-only Computer Use (browser / investigações visuais / validação UI)
   //readonlyComputerUse: {
     //instanceId: "codex",
     //model: "gpt-6.1-terra",
-    //options: [{ id: "reasoningEffort", value: "high" }],
+    //options: [{ id: "reasoningEffort", value: "medium" }],
   //},
   readonlyComputerUse: { instanceId: "antigravity", model: "gemini-helium", options: [{ id: "thought_level", value: "medium" }] },
   // readonlyComputerUse: { instanceId: "opencode", model: "", options: [{ id: "variant", value: "" }] },
