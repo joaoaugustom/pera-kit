@@ -20,9 +20,9 @@ node ~/.agents/pera/bin/pera-model.mjs get <perfil> --json
 Perfis canônicos:
 - `orchestratorSimple` / `orchestratorGeneral` *(apenas modelo do próprio Bot/coordenador via `orca bot set` — **NUNCA** dispare estes perfis como workers via `worker-start`!)*
 - `implementerSimple` (`tier: simple`) / `implementerGeneral` (`tier: general`) / `implementerCritical` (`tier: critical`)
-- `readonlySimple` (auditoria, leitura e coleta de contexto simples; consultas delimitadas) / `readonlyGeneral` (auditoria/diagnóstico normal e review P0/P1 com `critical: false`) / `readonlyCritical` (auditoria/review de alto risco com `critical: true`) / `readonlyComputerUse` (`hasUi: true`) / `readonlyResearch` (pesquisa web ampla e exploratória sem alvo ou escopo definido, somente leitura, exclusivo `antigravity` / `gemini-helium` `high`; protegido de `switch-all`, inclusive `--force`)
+- `readonlySimple` (auditoria, leitura e coleta de contexto simples; consultas delimitadas) / `readonlyGeneral` (auditoria/diagnóstico normal e review P0/P1 com `critical: false`) / `readonlyCritical` (auditoria/review de alto risco com `critical: true`) / `readonlyComputerUse` (`hasUi: true`) / `readonlyResearch` (pesquisa web ampla, extensa ou exploratória com alto esforço de descoberta, volume ou diversidade de fontes — mesmo com objetivo definido; somente leitura, exclusivo `antigravity` / `gemini-helium` `high`; protegido de `switch-all`, inclusive `--force`)
 
-**Regra de auditoria e pesquisa (obrigatória):** qualquer auditoria, investigação, diagnóstico ou coleta de contexto antes de planejar/implementar deve ir para um worker **`readonlySimple`** (ou **`readonlyGeneral`** / **`readonlyCritical`** conforme o risco) — nunca dispare outro `orchestrator*` como worker. Consultas simples ou delimitadas ficam em **`readonlySimple`**; escale para **`readonlyResearch`** apenas quando a demanda virar pesquisa web ampla e exploratória sem alvo ou escopo definido (priorizando fontes primárias, confrontando fontes, com links e separando inferências). Não é etapa obrigatória e não deve haver troca silenciosa de provider/modelo.
+**Regra de auditoria e pesquisa (obrigatória):** qualquer auditoria, investigação, diagnóstico ou coleta de contexto antes de planejar/implementar deve ir para um worker **`readonlySimple`** (ou **`readonlyGeneral`** / **`readonlyCritical`** conforme o risco) — nunca dispare outro `orchestrator*` como worker. Avalie o esforço de descoberta, volume e diversidade das fontes antes de delegar (sem limites numéricos rígidos): consultas pontuais ou delimitadas (ex.: doc oficial específica, 1–6 sites oficiais) ficam em **`readonlySimple`**; pesquisas amplas, extensas ou exploratórias (ex.: descobrir dezenas de sites oficiais, investigar diversos fóruns, comparar múltiplos reviews, levantar artigos científicos, múltiplas fontes desconhecidas) vão diretamente para **`readonlyResearch`** (priorizando fontes primárias, confrontando fontes, com links e separando inferências). Se uma consulta inicialmente simples crescer, escale para **`readonlyResearch`** preservando os resultados já obtidos. Não é etapa obrigatória, mantém a distinção entre auditoria de código e pesquisa externa, e não deve haver troca silenciosa de provider/modelo.
 
 **Regra crítica para OpenCode:** se `requiresExistingWorktree: true` (`agent === "opencode"`), o worktree **já deve existir** antes de chamar `orca orchestration worker-start`. Em **implementação**, isso é garantido porque você cria o worktree antes; em tarefas **somente leitura (`readonly*`)**, aponte para `--worktree path:<repoRoot>` ou para um worktree já existente da tarefa — **nunca** crie worktree/branch extra só para leitura. Omita `--effort` quando `effort` for `null`. Nunca troque de modelo ou provider silenciosamente se houver erro de cota — avise o dono em `Needs you`.
 
@@ -46,7 +46,10 @@ Perfis canônicos:
 4. **Preparar workspace (Bot):** após aprovação, crie o worktree (`orca worktree create --repo <sel> --name <slug> --base-branch <staging|main> --json`) e normalize a branch com:
    `node ~/.agents/pera/bin/pera-git-guard.mjs verify-workspace <worktreePath> --branch <branchName> --title '<task>' --auto-normalize` *(Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" ...`)*
 5. **Implementação:** dispare worker `implementer*` com `orca orchestration worker-start --environment local --item <n> --worktree path:<worktreePath> <orcaFlags> --spec-file <arquivo>`, proibindo o worker de mexer em branch/commit/push/PR.
-6. **UI Check (se `hasUi: true`):** dispare worker `readonlyComputerUse` (`--item <n>`) usando `orca browser` em modo somente leitura.
+6. **UI Check (se `hasUi: true`):**
+   - **Servidor local (pular se ambiente remoto):** antes do `readonlyComputerUse`, o implementador executa `node ~/.agents/pera/bin/pera-server.mjs start --cwd <worktreePath> --json` e o orquestrador confirma disponibilidade com `status`. Se o servidor cair durante a validação, o `readonlyComputerUse` pode tentar **1** `restart` (e `start` em auditoria avulsa — exceção operacional limitada; permanecem proibidas alterações de código, dependências, config e Git). Ao encerrar as validações, coordene `stop`.
+   - **Validação visual:** dispare worker `readonlyComputerUse` (`--item <n>`) usando `orca browser` em modo somente leitura.
+   - **Ambiente remoto protegido (HTTP Basic Auth):** use `node ~/.agents/pera/bin/pera-auth-fetch.mjs --cwd <worktreePath> --json` (leitura seletiva de `TEST_SITE_URL`, `TEST_SITE_USERNAME`, `TEST_SITE_PASSWORD` do `.env` principal, sem copiar `.env`, sem executar como shell, restrito à origem HTTPS exata e sem repassar `Authorization` em redirects cross-origin). Se o `orca browser` visual não garantir proteção de credenciais, peça intervenção humana (`Needs you`) em vez de colocar `user:pass@` em URLs.
 7. **Loop de Revisão Cirúrgica P0/P1 (Seção 6).**
 8. **Entrega:** quando `APPROVED` sem bloqueio P0/P1 (e UI aprovada, se aplicável), registre resumo, branch, worktree e checks em comentário do Item e avise o dono (pronto para commit/PR quando autorizado). Se houver exceção, peça decisão em `Needs you`.
 
@@ -72,12 +75,12 @@ Perfis canônicos:
 5. **Auditoria determinística de imutabilidade (Bot):** antes da revisão 3B, rode:
    `node ~/.agents/pera/bin/pera-git-guard.mjs check-frozen <worktreePath> <frozenSha> <testFiles...>` *(Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" ...`)*
    - Se sair com código `2` (`frozenTestsUntouched: false`), trate como bloqueio P0 imediato.
-6. **UI Check (se `hasUi: true`):** worker `readonlyComputerUse` com `orca browser`.
+6. **UI Check (se `hasUi: true`):** se local, use o ciclo `pera-server.mjs` (`start` pelo implementador, `status` pelo orquestrador, até 1 `restart` pelo `readonlyComputerUse`, `stop` ao final); se remoto, pule `start` e use `TEST_SITE_*` do `.env` principal conforme `pera-models`. Valide com `readonlyComputerUse` (`orca browser`).
 7. **Loop de Revisão 3B (Seção 6)** passando também o resultado do `check-frozen`.
 
 ### Se `TDD: NÃO` (SDD — UI, layout, config, infra)
 1. Dispare worker `implementer*` (`--item <n>`) no worktree preparado (implementação enxuta sem testes unitários desnecessários, rodando `lint`, `typecheck`, `build` e suíte existente).
-2. Se `hasUi: true`, dispare worker `readonlyComputerUse` com `orca browser`.
+2. Se `hasUi: true`, siga o mesmo fluxo de UI Check (`pera-server.mjs` se local ou `TEST_SITE_*` se remoto) com `readonlyComputerUse` (`orca browser`).
 3. Aplique o Loop de Revisão (Seção 6).
 
 ## 6. Revisão Independente P0/P1 e Loop de Convergência (`maxReviewFixes = 3`)

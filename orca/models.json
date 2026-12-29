@@ -126,7 +126,7 @@
       }
     },
     "readonlyResearch": {
-      "role": "Pesquisa web ampla e exploratória, sem alvo ou escopo definido (somente leitura; exclusivo antigravity)",
+      "role": "Pesquisa web ampla, extensa ou exploratória (múltiplas fontes, descoberta ou síntese comparativa, mesmo com objetivo definido; somente leitura; exclusivo antigravity)",
       "active": {
         "agent": "antigravity",
         "model": "gemini-helium",

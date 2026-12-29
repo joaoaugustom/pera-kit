@@ -27,7 +27,7 @@ Conduz a etapa de planejamento técnico de uma GitHub Issue de **Nível 3** dire
 3. **Exploração enxuta (Somente Leitura):**
    - Explore apenas os arquivos reais relevantes para confirmar estrutura, contratos e os scripts reais do `package.json` (nunca invente caminhos, símbolos ou comandos).
    - Para buscas amplas ou inspeções pesadas, você pode delegar um subagente **`readonlySimple`** seguindo `pera-models` (ou usar um subagente read-only nativo no Orca quando a busca ficar no mesmo workspace/provider), reforçando as regras de somente leitura.
-   - Consultas simples ou delimitadas ficam em **`readonlySimple`**. Apenas se surgir necessidade real de pesquisa web ampla e exploratória sem alvo ou escopo definido (não é etapa obrigatória), escale para **`readonlyResearch`** (exclusivo `antigravity`, somente leitura; priorize fontes primárias, confronte fontes, inclua links e separe inferências; sem troca silenciosa).
+   - Consultas pontuais ou delimitadas ficam em **`readonlySimple`**. Se surgir necessidade real de pesquisa web ampla, extensa ou exploratória (mesmo com objetivo definido; não é etapa obrigatória), delegue para **`readonlyResearch`** (exclusivo `antigravity`, somente leitura; priorize fontes primárias, confronte fontes, inclua links e separe inferências; ao escalar de uma consulta simples, preserve resultados já obtidos; sem troca silenciosa).
 
 4. **Apresentar o Plano Técnico enxuto direto no chat:**
    Apresente o plano diretamente na conversa para leitura e eventuais ajustes com o usuário, contendo obrigatoriamente:

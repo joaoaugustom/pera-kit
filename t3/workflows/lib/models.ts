@@ -103,7 +103,7 @@ export const PROFILES = {
   // readonlyComputerUse: { instanceId: "opencode", model: "", options: [{ id: "variant", value: "" }] },
   // readonlyComputerUse: { instanceId: "claudeAgent", model: "claude-sonnet-5-6", options: [{ id: "effort", value: "low" }] },
 
-  // 10. Read-only Research (pesquisa web ampla/exploratória sem alvo ou escopo definido; exclusivo antigravity)
+  // 10. Read-only Research (pesquisa web ampla, extensa ou exploratória, mesmo com objetivo definido; exclusivo antigravity)
   readonlyResearch: {
     instanceId: "antigravity",
     model: "gemini-helium",
