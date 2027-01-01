@@ -59,7 +59,7 @@
       }
     },
     "implementerCritical": {
-      "role": "Implementação complexa: banco, UTC, contratos críticos (tier: critical)",
+      "role": "Implementação complexa: schema/dados, segurança, concorrência e contratos críticos (tier: critical)",
       "active": {
         "agent": "opencode",
         "model": "opencode-go/deepseek-v4.1-flash",
@@ -115,7 +115,7 @@
       }
     },
     "readonlyComputerUse": {
-      "role": "Validação visual/UI em navegador (orca browser / hasUi: true)",
+      "role": "Validação visual, de interface ou de saída definida pelo projeto (hasUi: true)",
       "active": {
         "agent": "codex",
         "model": "gpt-6.1-terra",

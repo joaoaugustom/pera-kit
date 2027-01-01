@@ -1,7 +1,16 @@
 # PERA Kit
 
 Kit multiplataforma de skills, workflows e utilitários para usar a metodologia
-PERA no T3 Code e no Orca.
+PERA no T3 Code e no Orca, agnóstico de stack: funciona de projetos Next.js a
+Unreal Engine e automações locais Python/XLSX.
+
+Git, worktree e GitHub MCP são opcionais conforme o tipo de projeto. Projetos
+sem Git nem tracker usam automaticamente o modo local em `docs/pera/` (criação
+preguiçosa em Nível 3); a branch base vem do `AGENTS.md`/`CONTRIBUTING.md` ou,
+na ausência, `main`/padrão do repositório. Os utilitários próprios do kit são
+`pera-model.mjs` (perfis) e `pera-git-guard.mjs` (guardrails de Git); não há
+utilitários globais de servidor ou autenticação — isso é definido no `AGENTS.md`
+de cada projeto.
 
 O fluxo completo, com níveis, fases, perfis, TDD e comandos está no
 [Guia unificado PERA](./GUIA-PERA.md). O instalador o disponibiliza em
@@ -76,8 +85,9 @@ gerenciados ficam em `~/.pera-backups/`.
   `node ~/.agents/pera/bin/pera-model.mjs` (menu interativo). No PowerShell,
   use `"$env:USERPROFILE/.agents/pera/bin/pera-model.mjs"` como caminho do
   script, pois `node.exe` não expande `~`.
-- Conecte o GitHub MCP no T3 Code para as etapas Nível 3 com Issues. No Orca,
-  configure o Bot `pera` conforme o guia.
+- Conecte o GitHub MCP no T3 Code apenas se o projeto usar GitHub Issues. No
+  Orca, configure o Bot `pera` conforme o guia; sem Git/tracker, o fluxo usa
+  `docs/pera/` localmente.
 
 ## Mantenedores: publicar direto na main
 

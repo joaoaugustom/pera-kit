@@ -84,7 +84,7 @@ workflow(
   },
   Effect.fn(function* (payload) {
     const useWorktree = payload.useWorktree ?? true;
-    const baseRef = payload.baseRef?.trim() || "staging";
+    const baseRef = payload.baseRef?.trim() || "main";
     const tier = payload.tier ?? "general";
     const critical = payload.critical ?? false;
     const hasUi = payload.hasUi ?? false;
@@ -122,7 +122,7 @@ workflow(
       issue: { project: payload.project, url: payload.issueUrl },
       timeout: "1 hour",
       brief: [
-        `ETAPA 3 — Execução SEM TDD (UI, Layout, Config, Infra) da GitHub Issue ${issue.displayKey}.`,
+        `ETAPA 3 — Execução SEM TDD (UI, Layout, Config, Infra) do registro do tracker do projeto ${issue.displayKey} (GitHub Issue, Linear ou Markdown local em docs/pera/).`,
         blockDirective,
         "",
         `MINI-PRD (CORPO):\n${issue.body}`,
@@ -130,10 +130,10 @@ workflow(
         `COMENTÁRIOS / PLANO TÉCNICO:\n${commentsText}`,
         "",
         "INSTRUÇÕES ESTRITAS:",
-        "1. Leia o AGENTS.md (e CONTRIBUTING.md, quando existir) do repositório e confirme branch atual (não trabalhe na main/staging), HEAD e `git status`.",
+        "1. Leia o AGENTS.md (e CONTRIBUTING.md, se existir) do repositório para descobrir comandos reais de validação, branch base e regras do projeto; confirme branch atual (não trabalhe na branch protegida/base), HEAD e `git status`.",
         "2. Implementação enxuta: implemente APENAS o aprovado no Plano Técnico respeitando todas as Restrições. NÃO crie testes unitários desnecessários para UI, layout ou configuração.",
         "3. Dry Run / Oráculo (se aplicável): para banco, script ou migração, rode primeiro em modo simulado/local sem efeito destrutivo.",
-        "4. Validação orientada ao SDD: rode os scripts reais aplicáveis do `package.json` (`lint`, `typecheck`, `build` e a suíte existente para zero regressões).",
+        "4. Validação orientada ao SDD: rode as validações reais definidas pelo projeto (ex.: testes, lint, typecheck, build, `pytest`, dry-run ou checagem de saída, incluindo a suíte existente para zero regressões).",
         "5. Retorne `worktreePath` (`git rev-parse --show-toplevel`), `branch` (`git branch --show-current`), `filesChanged`, `commandsRun`, `acceptanceCriteriaStatus` e `summary`.",
       ].join("\n"),
       returns: ImplSemTddSchema,
@@ -300,7 +300,7 @@ workflow(
         brief: [
           `Corrija APENAS os achados P0/P1 confirmados na Rodada ${fixRound}.`,
           `ACHADOS CONFIRMADOS PENDENTES (RODADA ${fixRound}):\n${JSON.stringify(confirmedFindings, null, 2)}`,
-          "Revalide os sensores aplicáveis (`lint`, `typecheck`, `build`, testes existentes).",
+          "Revalide as validações reais definidas pelo projeto (`AGENTS.md`, manifestos ou scripts locais).",
         ].join("\n"),
         returns: ImplSemTddSchema,
       });

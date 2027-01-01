@@ -28,9 +28,27 @@ flowchart TD
 
 As cinco skills compartilhadas orientam as conversas interativas. No T3 Code,
 workflows duráveis executam etapas com checkpoints. No Orca, o Bot `pera`
-coordena Items, aprovações `Needs you`, worktrees e workers. Em qualquer
-ambiente, leia o `AGENTS.md` e o `CONTRIBUTING.md` do repositório antes de
-escolher branch, validações ou fluxo de entrega.
+coordena Items, aprovações `Needs you`, worktrees (quando o projeto usa Git) e
+workers. Em qualquer ambiente, leia o `AGENTS.md` e o `CONTRIBUTING.md` do
+projeto antes de escolher branch, validações ou fluxo de entrega.
+
+O kit é agnóstico de stack: funciona de projetos Next.js a Unreal Engine e
+automações locais Python/XLSX. Git, worktree e GitHub MCP são opcionais
+conforme o tipo de projeto.
+
+### Rastreamento e branch base
+
+- **`AGENTS.md` / `CONTRIBUTING.md` definem primeiro** onde ficam PRDs, planos e
+  tarefas (GitHub Issues, Linear, Markdown local etc.) e qual é a branch base.
+- **Auto-detecção leve sem etapa extra:** sem Git nem tracker configurado (ex.:
+  pasta local/OneDrive), use automaticamente o **modo local** em `docs/pera/`
+  com **criação preguiçosa** — arquivos são criados apenas em Nível 3 quando
+  houver Mini-PRD/Plano para salvar; Nível 1/2 não criam arquivos extras. Com
+  Git + tracker identificável (ex.: remoto GitHub ou Linear no contexto), use o
+  tracker.
+- **Pergunte ao usuário apenas quando houver ambiguidade real.**
+- **Branch base (apenas quando o projeto usa Git):** consulta ao `AGENTS.md` /
+  `CONTRIBUTING.md`; se ausente, `main` ou a branch padrão do repositório.
 
 ### Níveis e fases
 
@@ -38,13 +56,13 @@ escolher branch, validações ou fluxo de entrega.
 |---|---|---|
 | **Nível 1** | Ajuste inequívoco e pequeno, como typo, texto ou link | Pode ser editado diretamente quando for mecânico, em 1–2 arquivos, sem lógica de negócio, mudança de comportamento, teste ou contrato. Se passar desse limite, delegue ou reclassifique. |
 | **Nível 2** | Tarefa pequena e clara, sem Issue nem descoberta de regra de negócio | Plano curto, aprovação antes de implementar, implementação isolada quando possível, validação pertinente e revisão. |
-| **Nível 3 — Fase 1** | Ideia nova, feature, regra crítica, banco ou migração sem Issue | Entrevista `grill-me`, uma pergunta por vez; Mini-PRD com **Problema**, **Solução (User Stories)**, **Restrições** e **Critérios de Aceite**; avaliar recortes; criar Issue só após aprovação explícita. Não desenhar arquitetura ou código nesta fase. |
-| **Nível 3 — Fase 2** | Issue já tem Mini-PRD e precisa de plano técnico | Atue em `/plan` e somente leitura. Examine arquivos e scripts reais; proponha plano, TDD, perfil, risco, UI, branch e dependências. Publique no GitHub só depois de aprovação explícita. |
-| **Nível 3 — Fase 3** | Issue ou sub-issue tem plano técnico aprovado | Execute o plano com TDD ou sem TDD, valide e revise. Sub-issues criadas na Fase 2 com Mini-PRD derivado e plano próprio seguem direto para esta fase. |
+| **Nível 3 — Fase 1** | Ideia nova, feature, regra crítica, banco ou migração sem registro no tracker | Entrevista `grill-me`, uma pergunta por vez; Mini-PRD com **Problema**, **Solução (User Stories)**, **Restrições** e **Critérios de Aceite**; avaliar recortes; registrar no tracker (ou em `docs/pera/` no modo local) só após aprovação explícita. Não desenhar arquitetura ou código nesta fase. |
+| **Nível 3 — Fase 2** | Registro já tem Mini-PRD e precisa de plano técnico | Atue em `/plan` e somente leitura. Examine arquivos reais e comandos de validação do projeto; proponha plano, TDD, perfil, risco, UI, branch e dependências. Publique no tracker (ou salve em `docs/pera/`) só depois de aprovação explícita. |
+| **Nível 3 — Fase 3** | Registro ou sub-item tem plano técnico aprovado | Execute o plano com TDD ou sem TDD, valide e revise. Sub-itens criados na Fase 2 com Mini-PRD derivado e plano próprio seguem direto para esta fase. |
 
 Na Fase 2, o Plano Técnico identifica `TDD: SIM/NÃO`, `recommendedProfile`,
 `criticalRisk`, `hasUi`, `branchName`, `executionOwner` e uma seção
-`## Execução: Paralelo vs Sequência`. Se houver sub-issues, cada uma precisa de
+`## Execução: Paralelo vs Sequência`. Se houver sub-itens, cada um precisa de
 Mini-PRD derivado autossuficiente, dependências explícitas e plano próprio.
 
 ## 2. As cinco skills
@@ -52,8 +70,8 @@ Mini-PRD derivado autossuficiente, dependências explícitas e plano próprio.
 | Skill | Função |
 |---|---|
 | `$pera-orquestrador` | Ponto de entrada único. Classifica o pedido, lê Issue e plano quando necessário e encaminha para skill, workflow T3 ou Bot Orca. |
-| `$pera-fase-1` | Entrevista de negócio e Mini-PRD da Fase 1; cria Issue após aprovação. |
-| `$pera-fase-2` | Planejamento técnico da Fase 2 em modo `/plan`, estritamente somente leitura; publica após aprovação. |
+| `$pera-fase-1` | Entrevista de negócio e Mini-PRD da Fase 1; registra no tracker (ou `docs/pera/`) após aprovação. |
+| `$pera-fase-2` | Planejamento técnico da Fase 2 em modo `/plan`, estritamente somente leitura; publica no tracker (ou `docs/pera/`) após aprovação. |
 | `$pera-models` | Resolve os perfis e delega com provider, modelo e opções da configuração ativa de cada ambiente. |
 | `$pera-review` | Revisão independente, somente leitura, limitada a achados P0/P1 confirmados (avulsa apenas relata; em fluxo, 1 completa + até 3 ciclos cirúrgicos por padrão). |
 
@@ -68,28 +86,33 @@ configurados separadamente.
 | `orchestratorGeneral` | Orquestração complexa, Fase 1/2 e coordenação de blocos. |
 | `implementerSimple` | Implementação simples e mecânica. |
 | `implementerGeneral` | Implementação padrão. |
-| `implementerCritical` | Implementação complexa ou de risco: banco, UTC e contratos críticos. |
+| `implementerCritical` | Implementação complexa ou de risco: schema/dados, segurança, concorrência e contratos críticos. |
 | `readonlySimple` | Pesquisa e auditoria simples ou delimitada, sem escrita. |
 | `readonlyGeneral` | Investigação e revisão normal, sem escrita. |
 | `readonlyCritical` | Investigação e revisão de alto risco, sem escrita. |
-| `readonlyComputerUse` | Inspeção visual/UI no navegador, sem editar o produto. |
+| `readonlyComputerUse` | Validação visual, de interface ou de saída definida pelo projeto, sem editar o produto. |
 | `readonlyResearch` | Pesquisa web ampla, extensa ou exploratória (múltiplas fontes, descoberta ou síntese comparativa, mesmo com objetivo definido; somente leitura; exclusivo `antigravity`). |
 
 `readonlyResearch` é exclusivo de `antigravity` (`gemini-helium`, `high`) e é
 protegido de `switch-all` (inclusive com `--force`), aparecendo em `skipped`.
 Avalie o esforço de descoberta, volume e diversidade das fontes antes de
 delegar (sem limites numéricos rígidos): consultas pontuais ou delimitadas
-(ex.: doc oficial específica, 1–6 sites oficiais) ficam em `readonlySimple`;
-pesquisas extensas ou multi-fonte (ex.: dezenas de sites, fóruns, reviews,
-artigos científicos, múltiplas fontes desconhecidas) vão diretamente para
-`readonlyResearch` — priorize fontes primárias, confronte fontes, inclua links
-e separe fatos de inferências. Se uma consulta simples crescer, escale
-preservando resultados já obtidos. Não é etapa obrigatória e não há troca
-silenciosa.
+(ex.: doc oficial específica, localizar poucos sites oficiais) ficam em
+`readonlySimple`; pesquisas extensas ou multi-fonte (ex.: dezenas de fontes,
+fóruns, reviews, artigos científicos, múltiplas fontes desconhecidas) vão
+diretamente para `readonlyResearch` — priorize fontes primárias, confronte
+fontes, inclua links e separe fatos de inferências. Se uma consulta simples
+crescer, escale preservando resultados já obtidos. Não é etapa obrigatória e
+não há troca silenciosa.
 
-**Validação visual (`readonlyComputerUse`):**
-- **Servidor local (`pera-server.mjs`):** em `hasUi: true` sem ambiente remoto, o implementador executa `start`, o orquestrador confirma com `status`, e ao final coordena `stop`. O `readonlyComputerUse` tem exceção operacional limitada a `1` tentativa de `restart` (e `start` em auditoria avulsa); permanecem proibidas alterações de código, dependências, config e Git. Em ambiente remoto, pule `server start`.
-- **Acesso autenticado remoto:** use `TEST_SITE_URL`, `TEST_SITE_USERNAME` e `TEST_SITE_PASSWORD` lidos somente do `.env` do repositório principal correspondente ao worktree (nunca copiado, nunca executado como shell, nunca exposto em URLs/logs/prompts/relatórios e restrito à origem HTTPS autorizada). Limpe o contexto autenticado após validar. Se o mecanismo de autenticação disponível não garantir proteção, use alternativa segura ou reporte bloqueio.
+**Validação de interface/saída (`readonlyComputerUse`):** use o método definido
+no `AGENTS.md` do projeto (navegador quando web, app desktop, build de engine,
+inspeção de artefato gerado ou dry-run). Autenticação remota e subida de
+servidor local são definidas exclusivamente no `AGENTS.md` do projeto — o kit
+não inclui helpers globais de servidor/auth. Quando houver login autenticado,
+peça login manual na sessão do navegador (com intervenção humana quando
+aplicável) e nunca exponha credenciais em URLs, prompts ou logs. O perfil
+permanece estritamente somente leitura.
 
 Use a configuração vigente como fonte da escolha concreta, sem assumir que o
 provider ativo continua igual:
@@ -109,8 +132,8 @@ worktree já preparado pelo coordenador.
 
 ### Escolha de TDD
 
-Use `TDD: SIM` para lógica crítica de negócio, datas/UTC, parsers,
-deduplicação, cálculos ou bugs recorrentes. Na Fase 3A, o implementador cria
+Use `TDD: SIM` para lógica crítica de negócio, parsers/transformações de dados,
+concorrência, schema/persistência, segurança, cálculos ou bugs recorrentes. Na Fase 3A, o implementador cria
 somente testes que demonstram a falha (**Red**); depois da revisão, os testes
 são congelados. Na Fase 3B, um worker novo implementa a solução (**Green**) e
 não pode alterar, remover, enfraquecer ou marcar como `skip` os testes
@@ -118,7 +141,8 @@ congelados. O guardrail confirma essa imutabilidade.
 
 Use `TDD: NÃO` para UI/layout, rotas simples, configuração ou infraestrutura
 quando não houver lógica crítica a especificar primeiro. Faça as validações
-proporcionais ao plano e aos scripts existentes no repositório.
+proporcionais ao plano e aos comandos reais de validação definidos pelo projeto
+(`AGENTS.md`, manifestos ou scripts locais).
 
 ### Blocos
 
@@ -149,8 +173,8 @@ somente leitura (não editam arquivos, alteram Git nem publicam no GitHub).
 
 ## 5. Aprovações e propriedade das ações
 
-- **Fase 1:** aprove Mini-PRD e eventual divisão antes da criação de Issues.
-- **Fase 2:** aprove o Plano Técnico antes de publicar comentário ou sub-issues.
+- **Fase 1:** aprove Mini-PRD e eventual divisão antes de registrar no tracker.
+- **Fase 2:** aprove o Plano Técnico antes de publicar comentário ou sub-itens.
 - **Nível 2:** aprove o plano curto antes da implementação.
 - **Nível 3:** resolva exceções de TDD, UI ou limite de revisão nos checkpoints
   do ambiente.
@@ -169,11 +193,12 @@ somente leitura (não editam arquivos, alteram Git nem publicam no GitHub).
 | `nivel-3-fase-3-sem-tdd` | Implementação da Fase 3, validação UI quando indicada e revisão. |
 
 Os workflows usam `~/.t3/workflows/lib/models.ts` e o guardrail de
-`~/.t3/workflows/lib/prompts.ts`. `useWorktree` é `true` por padrão; o local
-padrão é `~/.t3/worktrees` ou o caminho de worktrees configurado em Settings.
-Os workers seguintes reutilizam o worktree do run. A verificação protege
-`main`/`staging` e normaliza a branch quando o plano define `branchName`. Não
-execute blocos paralelos com `useWorktree: false`.
+`~/.t3/workflows/lib/prompts.ts`. Em projetos com Git, `useWorktree` é `true` por
+padrão; o local padrão é `~/.t3/worktrees` ou o caminho de worktrees configurado
+em Settings. Os workers seguintes reutilizam o worktree do run. A verificação
+protege as branches protegidas e normaliza a branch quando o plano define
+`branchName`. Não execute blocos paralelos com `useWorktree: false`. Sem Git,
+não há worktree/branch: o workflow atua no diretório do projeto.
 
 Em delegações interativas fora de workflow, `$pera-models` lê o perfil de
 `models.ts`: chame `orchestrator_capabilities` uma vez antes do primeiro
@@ -197,7 +222,7 @@ dois pontos. Use `false` quando o usuário pedir aprovação manual explícita.
 ```bash
 t3 workflow start nivel-2 \
   --key "n2-typecheck" \
-  --input '{"project":"/caminho/absoluto/repositorio","task":"Adicionar typecheck e validar","tier":"general","critical":false,"hasUi":false,"useWorktree":true,"baseRef":"staging","maxReviewFixes":3}' \
+  --input '{"project":"/caminho/absoluto/repositorio","task":"Adicionar typecheck e validar","tier":"general","critical":false,"hasUi":false,"useWorktree":true,"baseRef":"main","maxReviewFixes":3}' \
   --json
 ```
 
@@ -211,14 +236,14 @@ $payload = @{
   critical       = $false
   hasUi          = $false
   useWorktree    = $true
-  baseRef        = "staging"
+  baseRef        = "main"
   maxReviewFixes = 3
 } | ConvertTo-Json -Compress
 
 t3 workflow start nivel-2 --key "n2-typecheck" --input $payload --json
 ```
 
-Para a Fase 3, informe `issueUrl` e escolha o workflow conforme `TDD: SIM/NÃO`.
+Para a Fase 3, informe `issueUrl` (referência do tracker do projeto: GitHub Issue, Linear ou Markdown local em `docs/pera/`) e escolha o workflow conforme `TDD: SIM/NÃO`.
 No workflow TDD também pode informar `autoFreezeRedTests`; em ambos pode usar
 `block` para executar um bloco e `notifyThreadId` para receber callback na
 thread do orquestrador. Chaves de runs novos devem ser únicas. Acompanhe com
@@ -227,25 +252,31 @@ thread do orquestrador. Chaves de runs novos devem ser únicas. Acompanhe com
 ## 7. Orca
 
 O Orca não executa os três arquivos de workflow TypeScript. O Bot `pera`
-coordena a demanda por **Items**, checkpoints **Needs you**, worktrees e
-`orca orchestration`. O coordenador é o dono de branches, congelamento TDD,
-commit final, push e PR; workers implementadores editam e validam somente
-arquivos no worktree atribuído. Workers read-only não escrevem no projeto,
-Git ou GitHub.
+coordena a demanda por **Items**, checkpoints **Needs you**, worktrees (quando
+o projeto usa Git) e `orca orchestration`. O coordenador é o dono de branches,
+congelamento TDD, commit final, push e PR; workers implementadores editam e
+validam somente arquivos no workspace atribuído. Workers read-only não escrevem
+no projeto, Git ou GitHub/tracker.
 
 Na primeira configuração do Bot, crie `pera` em **Bots**, configure seu
 provider/modelo a partir do perfil de orquestração atual e peça ao Bot para
-ler `~/.agents/pera/BOT-SOUL.md` como sua `SOUL.md`. Confirme que a
-autenticação GitHub necessária está ativa com `gh auth status`.
+ler `~/.agents/pera/BOT-SOUL.md` como sua `SOUL.md`. Se o projeto usar GitHub,
+confirme que a autenticação necessária está ativa com `gh auth status`; sem
+Git/tracker, o Bot usa automaticamente o modo local em `docs/pera/` (criação
+preguiçosa em Nível 3).
 
 No Nível 2, o Bot abre um Item, prepara plano curto e espera aprovação antes de
-codificar. Na Fase 3, cria worktree e workers; a Fase 3A TDD congela os testes
-aprovados, e a Fase 3B usa worker novo com a trava de imutabilidade. Para UI,
-usa `readonlyComputerUse` e `orca browser`. Blocos paralelos usam worktrees
-separados; dependências sequenciais só começam quando desbloqueadas.
+codificar. Na Fase 3, cria worktree (se houver Git) e workers; a Fase 3A TDD
+congela os testes aprovados, e a Fase 3B usa worker novo com a trava de
+imutabilidade. Para `hasUi: true`, usa `readonlyComputerUse` com o método de
+validação de interface/saída definido no `AGENTS.md` (ex.: navegador em projeto
+web, app desktop, build de engine, inspeção de artefato ou dry-run). Blocos
+paralelos usam worktrees separados; dependências sequenciais só começam quando
+desbloqueadas. Sem Git, blocos rodam em sequência no diretório do projeto.
 
-Para perfis, o Bot usa `models.json` e `pera-model.mjs`; para Git determinístico,
-usa `pera-git-guard.mjs`. Os comandos ficam no apêndice abaixo.
+Para perfis, o Bot usa `models.json` e `pera-model.mjs`; para Git determinístico
+(quando o projeto usa Git), usa `pera-git-guard.mjs`. Os comandos ficam no
+apêndice abaixo. O kit não inclui utilitários de servidor ou autenticação.
 
 ## 8. Limpeza e encerramento
 
@@ -269,11 +300,12 @@ base quando forem relevantes.
 | Objetivo | Pedido |
 |---|---|
 | Ajuste trivial | `$pera-orquestrador corrige o typo no título da navbar` |
-| Nível 2 | `$pera-orquestrador adiciona typecheck ao package.json e valida` |
-| Nova feature | `$pera-orquestrador quero criar busca por piloto; vamos esclarecer regras antes da Issue` |
+| Nível 2 | `$pera-orquestrador adiciona typecheck ao projeto Next.js e valida` |
+| Nova feature (web) | `$pera-orquestrador quero adicionar filtros na listagem; vamos esclarecer regras antes do registro` |
+| Nova feature (engine/automação) | `$pera-orquestrador quero exportar relatório XLSX no script Python; vamos esclarecer regras antes do registro` |
 | Planejar Issue | `$pera-orquestrador planeja a issue #142 em /plan` |
 | Executar plano | `$pera-orquestrador executa a issue #142 conforme o Plano Técnico aprovado` |
-| Revisão avulsa | `$pera-review revisa o diff atual contra staging, rodada 1` |
+| Revisão avulsa | `$pera-review revisa o diff atual contra a branch base, rodada 1` |
 | Blocos independentes | `$pera-orquestrador executa B1 e B2 em paralelo na issue #142` |
 | Aprovação Orca | `Plano aprovado. Pode iniciar o worker no worktree preparado.` |
 | Aprovar publicação | `Entrega aprovada; pode commitar e abrir PR contra a base indicada no CONTRIBUTING.md.` |
@@ -321,7 +353,7 @@ valores atuais:
 
 ```bash
 orca bot set --bot pera --agent <agent> --model <model> --effort <effort>
-orca bot item add --title "Implementar busca por piloto" --done-means "Critérios de aceite atendidos e revisão concluída"
+orca bot item add --title "Implementar filtros na listagem" --done-means "Critérios de aceite atendidos e revisão concluída"
 ```
 
 O perfil do worker vem de `get <perfil> --json`. Use os flags retornados,
@@ -356,8 +388,9 @@ node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" freeze-red D:\repos\
 node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" check-frozen D:\repos\worktree <frozenSha> tests\busca.test.ts
 ```
 
-`verify-workspace` valida o worktree, protege branches como `main` e `staging`
-e pode normalizar o nome da branch. `freeze-red` congela somente os testes
+`verify-workspace` valida o worktree, protege as branches protegidas
+(`PROTECTED_BRANCHES`) e pode normalizar o nome da branch. Aplica-se apenas a
+projetos que usam Git. `freeze-red` congela somente os testes
 informados, com commit `test: add red tests for #<N>`. `check-frozen` retorna
 código `0` quando os testes seguem intocados e `2` quando encontra violação.
 

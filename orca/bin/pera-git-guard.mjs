@@ -17,7 +17,7 @@ function git(cwd, args) {
 function inferBranchPrefix(title) {
   const clean = (title ?? "").trim().toLowerCase();
   const conventionalMatch = clean.match(
-    /^(?:n\d+-\d+\s+(?:tdd|sdd)\s+#\d+:\s*)?(hotfix|fix|feat|feature|docs|refactor|chore|test)(?:\([^)]+\))?:/,
+    /^(hotfix|fix|feat|feature|docs|refactor|chore|test)(?:\([^)]+\))?:/,
   );
   if (conventionalMatch?.[1]) {
     return conventionalMatch[1] === "feature" ? "feat" : conventionalMatch[1];

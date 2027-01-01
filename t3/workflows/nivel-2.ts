@@ -81,7 +81,7 @@ workflow(
   },
   Effect.fn(function* (payload) {
     const useWorktree = payload.useWorktree ?? true;
-    const baseRef = payload.baseRef?.trim() || "staging";
+    const baseRef = payload.baseRef?.trim() || "main";
     const tier = payload.tier ?? "general";
     const critical = payload.critical ?? false;
     const hasUi = payload.hasUi ?? false;
@@ -104,15 +104,15 @@ workflow(
       interactionMode: "plan",
       timeout: "30 minutes",
       brief: [
-        "Você está operando em modo de planejamento (`/plan`) para executar o planejamento curto de Nível 2 (sem GitHub Issue) e gerar o plano técnico curto antes da implementação.",
+        "Você está operando em modo de planejamento (`/plan`) para executar o planejamento curto de Nível 2 (sem registro formal no tracker do projeto) e gerar o plano técnico curto antes da implementação.",
         READONLY_GUARDRAILS,
         "",
         `DEMANDA: ${payload.task}`,
         "",
         "INSTRUÇÕES:",
-        "1. Leia o AGENTS.md (e CONTRIBUTING.md, quando existir) do repositório e apenas os arquivos relevantes para confirmar estrutura, contratos e scripts do package.json.",
+        "1. Leia o AGENTS.md (e CONTRIBUTING.md, se existir) do repositório para descobrir comandos reais de validação, branch base e regras do projeto; leia apenas os arquivos relevantes para confirmar estrutura e contratos.",
         "2. Confirme via `git rev-parse --show-toplevel` e `git branch --show-current` os valores exatos de `worktreePath` e `branch`.",
-        "3. Sinais de subida para Nível 3: se você identificar mais de 2 dúvidas de regra de negócio, impacto estrutural/schema, ou múltiplas exceções que exijam alinhamento (Mini-PRD + GitHub Issue), defina `escalateToLevel3: true`, explique em `escalationReason` e liste as perguntas em `openQuestions`.",
+        "3. Sinais de subida para Nível 3: se você identificar mais de 2 dúvidas de regra de negócio, impacto estrutural/schema, ou múltiplas exceções que exijam alinhamento (Mini-PRD + registro no tracker do projeto: GitHub Issue, Linear ou Markdown local em `docs/pera/`), defina `escalateToLevel3: true`, explique em `escalationReason` e liste as perguntas em `openQuestions`.",
         "4. Caso contrário, gere um plano curto (`summaryPlan`), `filesToTouch` e `verificationChecks` (incluindo testes Red->Green se lógica de negócio).",
         "5. EXIBIÇÃO OBRIGATÓRIA NO CHAT: escreva o plano curto completo em Markdown diretamente na sua resposta de texto no chat ANTES ou junto de chamar `t3_submit_output`, para que o usuário consiga lê-lo ao abrir a thread do step `plan` antes de aprovar.",
       ].join("\n"),
@@ -181,9 +181,9 @@ workflow(
         `VERIFICAÇÕES PREVISTAS: ${plan.value.verificationChecks.join(", ")}`,
         "",
         "INSTRUÇÕES:",
-        "1. Confirme branch atual (nunca trabalhe direto na main) e `git status`.",
+        "1. Leia o AGENTS.md (e CONTRIBUTING.md, se existir) e confirme branch atual (nunca trabalhe na branch protegida/base), HEAD e `git status`.",
         "2. Se o plano incluir testes de contrato, escreva os testes primeiro (Red) e implemente o mínimo (Green).",
-        "3. Execute todas as verificações reais aplicáveis do `package.json` (`test`, `lint`, `typecheck`, `build`).",
+        "3. Execute as validações reais definidas pelo projeto (ex.: testes, lint, typecheck, build, `pytest`, dry-run ou checagem de saída).",
         "4. Retorne `worktreePath` (`git rev-parse --show-toplevel`), `branch` (`git branch --show-current`), `filesChanged`, `checksRun` e `summary`.",
       ].join("\n"),
       returns: ImplSchema,
@@ -339,7 +339,7 @@ workflow(
           "",
           `ACHADOS CONFIRMADOS PENDENTES (RODADA ${fixRound}):\n${JSON.stringify(confirmedFindings, null, 2)}`,
           "",
-          "Revalide os sensores aplicáveis (`test`, `lint`, `typecheck`, `build`) após as correções.",
+          "Revalide as validações reais definidas pelo projeto após as correções.",
         ].join("\n"),
         returns: ImplSchema,
       });

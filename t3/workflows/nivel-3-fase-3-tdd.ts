@@ -99,7 +99,7 @@ workflow(
   },
   Effect.fn(function* (payload) {
     const useWorktree = payload.useWorktree ?? true;
-    const baseRef = payload.baseRef?.trim() || "staging";
+    const baseRef = payload.baseRef?.trim() || "main";
     const tier = payload.tier ?? "general";
     const critical = payload.critical ?? false;
     const hasUi = payload.hasUi ?? false;
@@ -139,7 +139,7 @@ workflow(
       issue: { project: payload.project, url: payload.issueUrl },
       timeout: "45 minutes",
       brief: [
-        `ETAPA 3 — FASE 3A (Preparação e Testes Red) da GitHub Issue ${issue.displayKey}.`,
+        `ETAPA 3 — FASE 3A (Preparação e Testes Red) do registro do tracker do projeto ${issue.displayKey} (GitHub Issue, Linear ou Markdown local em docs/pera/).`,
         blockDirective,
         "",
         `MINI-PRD (CORPO):\n${issue.body}`,
@@ -147,7 +147,7 @@ workflow(
         `COMENTÁRIOS / PLANO TÉCNICO:\n${commentsText}`,
         "",
         "INSTRUÇÕES ESTRITAS:",
-        "1. Leia o AGENTS.md (e CONTRIBUTING.md, quando existir) do repositório e confirme branch atual (não trabalhe na main/staging), HEAD e `git status`.",
+        "1. Leia o AGENTS.md (e CONTRIBUTING.md, se existir) do repositório para descobrir comandos reais de validação, branch base e regras do projeto; confirme branch atual (não trabalhe na branch protegida/base), HEAD e `git status`.",
         "2. Escreva APENAS os testes de contrato definidos na Estratégia de Verificação da Issue cobrindo os Critérios de Aceite (para regras críticas, estruture como tabela de dados / Tests as Data).",
         "3. PROIBIDO implementar código de produção nesta fase.",
         "4. Execute os novos testes e comprove que FALHAM pelo motivo esperado (Red).",
@@ -367,7 +367,7 @@ workflow(
       issue: { project: payload.project, url: payload.issueUrl },
       timeout: "1 hour",
       brief: [
-        `ETAPA 3 — FASE 3B (Implementação Green + Refactor) da GitHub Issue ${issue.displayKey} em thread limpa.`,
+        `ETAPA 3 — FASE 3B (Implementação Green + Refactor) do registro do tracker do projeto ${issue.displayKey} em thread limpa.`,
         blockDirective,
         "",
         TDD_IMMUTABILITY_LOCK,
@@ -380,7 +380,7 @@ workflow(
         "INSTRUÇÕES:",
         "1. Implemente o código mínimo necessário para fazer os testes congelados passarem (Green) e refatore mantendo o comportamento e as Restrições do Mini-PRD.",
         "2. Se houver alteração de banco, script ou migração, rode dry-run / oráculo local primeiro.",
-        "3. Execute a suíte COMPLETA de testes, `lint`, `typecheck` e `build` conforme os scripts reais do `package.json`.",
+        "3. Execute as validações reais definidas pelo projeto (ex.: suíte completa de testes, lint, typecheck, build, `pytest`, dry-run ou checagem de saída), conforme `AGENTS.md`, manifestos ou scripts locais.",
         "4. Retorne `filesChanged`, `commandsRun`, `acceptanceCriteriaStatus` e `summary`.",
       ].join("\n"),
       returns: GreenImplSchema,
@@ -557,7 +557,7 @@ workflow(
             ? `ATENÇÃO: a revisão sinalizou violação de imutabilidade (\`frozenTestsUntouched: false\`). Restaure os arquivos congelados para o commit ${frozenCommit.commitSha} antes de validar ou acione a rota de fuga se houver erro legítimo no teste.`
             : "",
           `ACHADOS CONFIRMADOS PENDENTES:\n${JSON.stringify(confirmedFindings3B, null, 2)}`,
-          "Revalide os sensores aplicáveis (suíte completa, `lint`, `typecheck`, `build`).",
+          "Revalide as validações reais definidas pelo projeto (ex.: suíte completa, lint, typecheck, build).",
         ]
           .filter(Boolean)
           .join("\n"),
