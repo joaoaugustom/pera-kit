@@ -39,10 +39,10 @@ export const TDD_IMMUTABILITY_LOCK = [
 ].join("\n");
 
 export const UI_VALIDATION_RULES = [
-  "REGRAS DE VALIDAÇÃO VISUAL / UI (SOMENTE LEITURA):",
-  "- Valide os fluxos das User Stories e Critérios de Aceite no navegador usando ferramentas `preview_*` ou Playwright em modo somente leitura.",
-  "- NÃO edite código da aplicação durante a checagem de UI.",
-  "- Registre rotas/fluxos verificados, erros de console/rede e evidências observadas (ex.: caminhos de screenshot ou snapshots).",
+  "REGRAS DE VALIDAÇÃO DE INTERFACE / SAÍDA (SOMENTE LEITURA):",
+  "- Valide os fluxos das User Stories e Critérios de Aceite com a validação de interface ou saída definida pelo projeto (ex.: navegador, app desktop, build de engine, inspeção de artefato gerado ou dry-run), em modo somente leitura.",
+  "- NÃO edite código da aplicação durante a checagem.",
+  "- Registre fluxos/artefatos verificados, erros observados e evidências coletadas (ex.: caminhos de screenshot, snapshots ou logs).",
 ].join("\n");
 
 export function createReviewVerdictSchema() {
@@ -137,7 +137,7 @@ export type WorkspaceConfig =
 export function resolveInitialWorkspace(useWorktree: boolean, baseRef?: string): WorkspaceConfig {
   const cleanRef = baseRef?.trim();
   if (useWorktree) {
-    return { type: "worktree", baseRef: cleanRef && cleanRef.length > 0 ? cleanRef : "staging" };
+    return { type: "worktree", baseRef: cleanRef && cleanRef.length > 0 ? cleanRef : "main" };
   }
   return cleanRef && cleanRef.length > 0 ? { type: "root", branch: cleanRef } : { type: "root" };
 }
@@ -165,13 +165,13 @@ export function resolveFollowupWorkspace(
 const ALLOWED_BRANCH_PREFIX_RE =
   /^(feat|feature|fix|docs|refactor|chore|test|hotfix)\/[a-z0-9][a-z0-9._-]*$/;
 const TOOL_BRANCH_PREFIX_RE =
-  /^(codex|t3|workflow|agent|claude|opencode|antigravity|cursor)\//i;
+  /^(codex|t3|workflow|agent|claude|opencode|antigravity|cursor|orca)\//i;
 const PROTECTED_BRANCHES = new Set(["main", "master", "staging", "develop", "production"]);
 
 function inferBranchPrefix(title?: string): string {
   const clean = (title ?? "").trim().toLowerCase();
   const conventionalMatch = clean.match(
-    /^(?:n\d+-\d+\s+(?:tdd|sdd)\s+#\d+:\s*)?(hotfix|fix|feat|feature|docs|refactor|chore|test)(?:\([^)]+\))?:/,
+    /^(hotfix|fix|feat|feature|docs|refactor|chore|test)(?:\([^)]+\))?:/,
   );
   if (conventionalMatch?.[1]) {
     return conventionalMatch[1] === "feature" ? "feat" : conventionalMatch[1];

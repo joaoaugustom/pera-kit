@@ -18,12 +18,12 @@ Esta skill garante que sessões interativas e Bots (Antigravity, Codex, OpenCode
 - `orchestratorGeneral`: orquestração geral/complexa, Nível 3 Fase 1/Fase 2 e coordenação de múltiplos blocos.
 - `implementerSimple`: tarefas simples e mecânicas (`tier: "simple"`).
 - `implementerGeneral`: implementação normal (`tier: "general"`).
-- `implementerCritical`: implementação difícil/complexa — banco, fusos/UTC, contratos críticos (`tier: "critical"`).
+- `implementerCritical`: implementação complexa — schema/dados, segurança, concorrência e contratos críticos (`tier: "critical"`).
 - `readonlySimple`: leitura, busca e auditoria simples ou consultas delimitadas (somente leitura).
 - `readonlyGeneral`: investigação e code review normal (`critical: false`, somente leitura).
 - `readonlyCritical`: investigação crítica e code review de alto risco (`critical: true`, somente leitura).
-- `readonlyComputerUse`: validação visual/UI em navegador (`hasUi: true`, somente leitura).
-- `readonlyResearch`: pesquisa web ampla, extensa ou exploratória com alto esforço de descoberta, volume ou diversidade de fontes — mesmo com objetivo definido (somente leitura; exclusivo `antigravity` / `gemini-helium` `high`; protegido de `switch-all`, inclusive `--force`). Priorizar fontes primárias, confrontar fontes, incluir links e separar inferências. Avalie a amplitude antes de delegar (sem limites numéricos rígidos): consultas pontuais ou delimitadas (ex.: doc oficial específica, localizar um ou poucos sites, até os sites oficiais de seis circuitos) ficam em `readonlySimple`; demandas extensas ou multi-fonte (ex.: descobrir dezenas de sites oficiais, investigar fóruns, comparar diversos sites de reviews, levantar artigos científicos, múltiplas fontes desconhecidas) vão diretamente para `readonlyResearch`. Se uma consulta simples crescer, escale para `readonlyResearch` preservando os resultados já obtidos. Preserva distinção entre auditoria de código e pesquisa externa, sem etapa obrigatória ou troca silenciosa.
+- `readonlyComputerUse`: validação visual, de interface ou de saída definida pelo projeto (`hasUi: true`, somente leitura).
+- `readonlyResearch`: pesquisa web ampla, extensa ou exploratória com alto esforço de descoberta, volume ou diversidade de fontes — mesmo com objetivo definido (somente leitura; exclusivo `antigravity` / `gemini-helium` `high`; protegido de `switch-all`, inclusive `--force`). Priorizar fontes primárias, confrontar fontes, incluir links e separar inferências. Avalie a amplitude antes de delegar (sem limites numéricos rígidos): consultas pontuais ou delimitadas (ex.: doc oficial específica, localizar poucos sites oficiais) ficam em `readonlySimple`; demandas extensas ou multi-fonte (ex.: descobrir dezenas de fontes, investigar fóruns, comparar diversos reviews, levantar artigos científicos, múltiplas fontes desconhecidas) vão diretamente para `readonlyResearch`. Se uma consulta simples crescer, escale para `readonlyResearch` preservando os resultados já obtidos. Preserva distinção entre auditoria de código e pesquisa externa, sem etapa obrigatória ou troca silenciosa.
 
 ## A. Execução no Orca (Bot `pera` ou Chat Orca)
 
@@ -35,11 +35,11 @@ Esta skill garante que sessões interativas e Bots (Antigravity, Codex, OpenCode
 2. **Delegação multi-provider via `orca orchestration worker-start`:**
    - Use `--environment local`, os `orcaFlags` retornados (`--agent <agent> --model <model>` e `--effort <effort>` apenas quando não for `null`) e `--spec-file <arquivo>` para briefs multilinha.
    - Em um **Bot do Orca**, passe sempre `--item <n>` para vincular o worker ao Item.
-   - **Propriedade do Git e restrição do OpenCode:** crie worktree novo (`orca worktree create --base-branch <staging|main>`) e normalize a branch com `node ~/.agents/pera/bin/pera-git-guard.mjs verify-workspace ...` (Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" verify-workspace ...`) **apenas para tarefas de escrita/implementação**, passando `--worktree path:<worktreePath>` ao worker. Para tarefas **somente leitura (`readonly*`)** — mesmo quando `requiresExistingWorktree: true` (caso do `opencode`, ex.: `readonlySimple`) — **nunca** crie worktree/branch extra: passe `--worktree path:<repoRoot>` ou o caminho de um worktree já existente da tarefa. **Proíba workers implementadores de criar/trocar branch, fazer commit, push ou abrir PR.**
+   - **Propriedade do Git e restrição do OpenCode (quando o projeto usa Git):** crie worktree novo (`orca worktree create --base-branch <baseBranch>`, com a base definida no `AGENTS.md`/`CONTRIBUTING.md` ou `main`/padrão do repositório) e normalize a branch com `node ~/.agents/pera/bin/pera-git-guard.mjs verify-workspace ...` (Windows PowerShell: `node "$env:USERPROFILE\.agents\pera\bin\pera-git-guard.mjs" verify-workspace ...`) **apenas para tarefas de escrita/implementação**, passando `--worktree path:<worktreePath>` ao worker. Sem Git, pule worktree/branch e aponte o worker para o diretório do projeto. Para tarefas **somente leitura (`readonly*`)** — mesmo quando `requiresExistingWorktree: true` (caso do `opencode`, ex.: `readonlySimple`) — **nunca** crie worktree/branch extra: passe `--worktree path:<repoRoot>` ou o caminho de um worktree já existente da tarefa. **Proíba workers implementadores de criar/trocar branch, fazer commit, push ou abrir PR.**
    - **Nunca dispare `orchestratorSimple` / `orchestratorGeneral` como worker no Orca:** esses perfis definem apenas o modelo do próprio Bot/coordenador (`orca bot set`). Para pesquisa web ampla, extensa ou exploratória (mesmo com objetivo definido), use **`readonlyResearch`**. Para as demais auditorias, investigações, diagnósticos ou coletas de contexto antes de planejar/codar, delegue para **`readonlySimple`**, **`readonlyGeneral`** ou **`readonlyCritical`** conforme o risco.
    - Para **pesquisas/leituras rápidas no mesmo workspace e mesmo provider**, prefira subagentes read-only nativos (sem abrir Orca worker desnecessário).
    - Para `readonly*` via `worker-start`, inclua instruções explícitas de somente leitura (proibido editar arquivos, alterar Git ou postar no GitHub).
-   - Para `readonlyComputerUse`, instrua o worker a usar `orca browser` em modo somente leitura, seguindo a convenção de acesso autenticado e de servidor local abaixo quando aplicável.
+   - Para `readonlyComputerUse`, instrua o worker a usar o método de validação de interface ou saída definido pelo `AGENTS.md` do projeto (ex.: `orca browser` em projeto web, app desktop, build de engine, inspeção de artefato gerado ou dry-run), em modo somente leitura.
 
 ### Matriz de Decisão: `readonlySimple` vs `readonlyResearch`
 
@@ -47,62 +47,20 @@ Esta skill garante que sessões interativas e Bots (Antigravity, Codex, OpenCode
 |---|---|
 | Consulta pontual | `readonlySimple` |
 | Documentação oficial específica | `readonlySimple` |
-| Localizar um ou poucos sites oficiais | `readonlySimple` |
-| Localizar os sites oficiais de seis circuitos | `readonlySimple` |
-| Descobrir dezenas de sites oficiais | `readonlyResearch` |
+| Localizar poucos sites oficiais | `readonlySimple` |
+| Descobrir dezenas de fontes | `readonlyResearch` |
 | Investigar experiências em diversos fóruns | `readonlyResearch` |
 | Comparar diversos sites de reviews | `readonlyResearch` |
 | Levantar artigos científicos sobre uma tecnologia | `readonlyResearch` |
 | Pesquisa exploratória com múltiplas fontes desconhecidas | `readonlyResearch` |
 
-### Acesso Autenticado em Ambientes Remotos de Teste (`readonlyComputerUse`)
+### Autenticação remota, servidor local e validação de interface/saída
 
-Contrato genérico no `.env` do repositório principal (nunca copiado para worktrees isolados e nunca executado como shell):
+O kit não inclui helpers globais de autenticação nem de subida de servidor. **Autenticação remota, subida de servidor local, build específico e comandos de validação são definidos exclusivamente no `AGENTS.md` de cada projeto.**
 
-```dotenv
-TEST_SITE_URL=
-TEST_SITE_USERNAME=
-TEST_SITE_PASSWORD=
-```
-
-Fluxo padrão (com utilitário exclusivo `node ~/.agents/pera/bin/pera-auth-fetch.mjs --cwd <worktreePath> --json`):
-1. Identificar o repositório principal correspondente ao worktree atual (ex.: `git rev-parse --git-common-dir` / `git worktree list`).
-2. Consultar a documentação específica do projeto (`AGENTS.md`, `CONTRIBUTING.md`, README).
-3. Verificar a existência apenas das variáveis necessárias no `.env` principal (parser literal, sem `source`/execução shell).
-4. Identificar se o ambiente solicitado requer autenticação.
-5. Executar acesso HTTPS autenticado em contexto descartável em memória (restrito exclusivamente à origem HTTPS exata; redirects cross-origin nunca recebem header `Authorization`).
-6. Executar a validação visual. **Limite visual do Orca:** quando o `orca browser` embutido não oferecer injeção segura de HTTP Basic Auth sem expor credenciais em URL/prompt/log, use `pera-auth-fetch.mjs` para smoke/verificação HTTP segura e **solicite intervenção humana (`Needs you`)** para login manual no navegador visual (nunca coloque `user:pass@` em URLs).
-7. Limpar o contexto autenticado ao final.
-
-Regras de segurança: nunca copiar `.env` para outros worktrees; nunca expor credenciais em argumentos visíveis, URLs (`user:pass@`), logs, prompts ou relatórios; nunca disponibilizar automaticamente as credenciais aos demais perfis; validar a segurança do mecanismo do Orca antes de adotá-lo (ou solicitar intervenção quando não houver proteção suficiente).
-
-| Cenário | Comportamento |
-|---|---|
-| Projeto sem `.env` e sem autenticação | Prosseguir normalmente |
-| Projeto público | Acessar normalmente |
-| Projeto com HTTP Basic Auth | Utilizar credenciais configuradas |
-| Credenciais ausentes em ambiente protegido | Reportar bloqueio |
-| Credenciais inválidas | Reportar falha sem revelar valores |
-| Outra modalidade de autenticação | Respeitar o contrato específico do projeto |
-
-### Gerenciamento de Servidor Local (`pera-server.mjs`)
-
-Para validações visuais locais (`hasUi: true` sem ambiente remoto), use `node ~/.agents/pera/bin/pera-server.mjs <start|status|restart|stop> --cwd <worktreePath> --json` (Windows PowerShell: `$env:USERPROFILE\.agents\pera\bin\pera-server.mjs`).
-
-| Operação | Orquestrador | Implementador | `readonlyComputerUse` |
-|---|:---:|:---:|:---:|
-| Identificar necessidade de servidor | ✅ | | |
-| Inicialização após implementação | | ✅ | |
-| Verificação de disponibilidade (`status`) | ✅ | ✅ | ✅ |
-| Validação visual | | | ✅ |
-| Recuperação automática limitada (1 `restart`) | | | ✅ |
-| Inicialização em auditoria avulsa (`start`) | | | ✅ |
-| Correção de código | | ✅ | |
-| Coordenação do encerramento (`stop`) | ✅ | | |
-
-- Em **ambiente remoto**, pule `server start` e siga o fluxo autenticado acima.
-- O `readonlyComputerUse` tem exceção operacional limitada ao uso de `pera-server.mjs`. Permanecem proibidas alterações de código, dependências, configurações e Git.
-- Nunca encerrar processos de terceiros, nunca compartilhar servidores entre worktrees e nunca assumir que uma porta ocupada pertence ao projeto atual.
+- Siga o procedimento do `AGENTS.md` (e do `CONTRIBUTING.md`, se existir) para preparar o ambiente e validar a interface ou saída (`hasUi: true`): navegador quando web, ou o método indicado no projeto (app desktop, build de engine, inspeção de artefato gerado, dry-run etc.).
+- Quando a validação depender de login autenticado e não houver mecanismo seguro automatizado, **solicite login manual na sessão do navegador** (intervenção humana em `Needs you` quando aplicável), sem expor credenciais em URLs, prompts, logs ou relatórios.
+- O `readonlyComputerUse` permanece estritamente somente leitura: proibidas alterações de código, dependências, configurações e Git.
 
 ## B. Execução no T3 Code (preservado intacto)
 
@@ -113,7 +71,7 @@ Para validações visuais locais (`hasUi: true` sem ambiente remoto), use `node 
      - `target.providerInstanceId` = `profile.instanceId` (`"codex"`, `"antigravity"`, `"opencode"`, `"claudeAgent"`)
      - `target.model` = `profile.model` *(no OpenCode sempre no formato `provider/model`, ex.: `"opencode/muse-ember-1.1-free"`)*
      - `target.options` = `profile.options` (ex.: `[{ id: "thought_level", value: "medium" }]`, `[{ id: "reasoningEffort", value: "low" }]` ou `[{ id: "variant", value: "max" }]`)
-   - Use `isolation: "worktree"` sempre que duas tarefas filhas (ou pai e filho) puderem editar arquivos do repositório ao mesmo tempo.
+   - Use `isolation: "worktree"` sempre que duas tarefas filhas (ou pai e filho) puderem editar arquivos do repositório ao mesmo tempo (quando o projeto usa Git).
    - Para subagentes `readonly*`, inclua instruções explícitas de somente leitura (proibido editar arquivos, alterar Git ou postar no GitHub).
 
 ## Falha de provider/modelo (ambos os ambientes)

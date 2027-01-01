@@ -65,14 +65,6 @@ const ALLOWLIST = [
     src: ".agents/pera/bin/pera-git-guard.mjs",
     dest: "orca/bin/pera-git-guard.mjs",
   },
-  {
-    src: ".agents/pera/bin/pera-server.mjs",
-    dest: "orca/bin/pera-server.mjs",
-  },
-  {
-    src: ".agents/pera/bin/pera-auth-fetch.mjs",
-    dest: "orca/bin/pera-auth-fetch.mjs",
-  },
 ];
 
 const KIT_SKILLS = [
