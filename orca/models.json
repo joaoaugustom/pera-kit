@@ -117,11 +117,12 @@
     "readonlyComputerUse": {
       "role": "Validação visual, de interface ou de saída definida pelo projeto (hasUi: true)",
       "active": {
-        "agent": "codex",
-        "model": "gpt-6.1-terra",
+        "agent": "opencode",
+        "model": "opencode-go/muse-ember-1.1",
         "effort": "medium"
       },
       "alternatives": {
+        "opencode": { "agent": "opencode", "model": "opencode-go/muse-ember-1.1", "effort": "medium" },
         "codex": { "agent": "codex", "model": "gpt-6.1-terra", "effort": "medium" },
         "antigravity": { "agent": "antigravity", "model": "gemini-helium", "effort": "medium" },
         "claude": { "agent": "claude", "model": "claude-sonnet-5-6", "effort": "low" }

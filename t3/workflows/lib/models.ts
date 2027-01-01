@@ -95,12 +95,12 @@ export const PROFILES = {
 
   // 9. Read-only Computer Use (browser / investigações visuais / validação UI)
   readonlyComputerUse: {
-    instanceId: "codex",
-    model: "gpt-6.1-terra",
-    options: [{ id: "reasoningEffort", value: "medium" }],
+    instanceId: "opencode",
+    model: "opencode-go/muse-ember-1.1",
+    options: [{ id: "variant", value: "medium" }],
   },
+  // readonlyComputerUse: { instanceId: "codex", model: "gpt-6.1-terra", options: [{ id: "reasoningEffort", value: "medium" }] },
   // readonlyComputerUse: { instanceId: "antigravity", model: "gemini-helium", options: [{ id: "thought_level", value: "medium" }] },
-  // readonlyComputerUse: { instanceId: "opencode", model: "", options: [{ id: "variant", value: "" }] },
   // readonlyComputerUse: { instanceId: "claudeAgent", model: "claude-sonnet-5-6", options: [{ id: "effort", value: "low" }] },
 
   // 10. Read-only Research (pesquisa web ampla, extensa ou exploratória, mesmo com objetivo definido; exclusivo antigravity)
